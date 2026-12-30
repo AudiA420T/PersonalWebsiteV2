@@ -14,3 +14,4 @@ node_modules/
 !/work/opt.glb
 !/work/claude-test.mjs
 !/work/stickers/
+!/work/locker/

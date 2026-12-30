@@ -8,6 +8,7 @@ import logoAvis from './stickers/avis.jpeg'
 import logoSkully from './stickers/skully.jpeg'
 import logoAdt from './stickers/adt.png'
 import logoLiquiMoly from './stickers/liquimoly.png'
+import lockerPhoto from './locker/photo.jpeg'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -275,10 +276,6 @@ box(right,white,-2.96,2.78,.312,.728,.224,.12,.015)
 label(right,'EXIT',-2.96,2.78,.38,.665,.216,'#11714a')
 for(let j=0;j<2;j++){
  const x=-1.65+.74*j
- box(right,black,x,1.137,.464,.735,2.273,.531,.02)
- box(right,dark,x,1.147,.739,.685,2.175,.035,.01)
- for(let k=0;k<5;k++)box(right,black,x,1.846+k*.057,.764,.435,.029,.03)
- box(right,steel,x+.216,1.092,.8,.045,.268,.086,.012)
  pool(right,x,.609,1.48,2.08)
 }
 // a combination wrench hanging on a peg: ring end at the top, open jaw at the bottom
@@ -312,9 +309,6 @@ box(p,dark,x,1.55,.248,w,.875,.093)
 box(p,white,x,1.941,.39,w-.095,.025,.16)
 for(let i=0;i<n;i++){
 let u=x+(i-(n-1)/2)*.777
-if(i>=2){let k=i==2?.5:1,c=u+(1-k)*.3815 // the cabinet nearest the diplomas is half width
-box(p,dark,c,2.195,.465,.763*k,.46,.50,.023)
-box(p,steel,c,2.025,.73,.58*k,.026,.021)}
 for(let j=0;j<5;j++){box(p,red,u,.214+j*.177,.966,.746,.161,.036,.009);box(p,black,u,.264+j*.177,.994,.67,.035,.026)}
 if(i>=2)for(let j=0;j<6;j++)wrench(p,u-.29+.107*j,1.85,.2+j*.034,.78+j*.075) // none under the diplomas: stickers go there
 }
@@ -345,7 +339,7 @@ function printFace(g,x,y,z,w,h,draw){
 }
 function place(p,x,y,z,angle=0){let g=grp(p);g.position.set(x,y,z);g.rotation.y=angle;return g}
 function rod(g,m,a,b,r){let v=V(...b).sub(V(...a)),c=V(...a).addScaledVector(v,.5),o=cyl(g,m,...c.toArray(),r,v.length(),'y',14);o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o}
-const exhibits=new T.Group()
+const exhibits=new T.Group(),exhibitsRight=new T.Group() // interactive props on the left and right walls, kept out of the merged wall meshes
 for(let i=0;i<2;i++){
  let g=place(exhibits,-3.58+i*.81,2.337,.317)
  g.userData.item=i?'maryland':'diploma'
@@ -364,6 +358,98 @@ for(let i=0;i<2;i++){
  for(let j of [-1,1]){a.fillStyle='#933121';a.beginPath();a.moveTo(479,555);a.lineTo(480+j*78,641);a.lineTo(480+j*27,628);a.fill()}
  for(let r of [67,57,49,40]){a.fillStyle=r%2&&r!=57?'#c79837':'#946422';a.beginPath();a.arc(480,539,r,0,pi*2);a.fill()}
  })
+}
+// Openable storage. Click a door and it swings open (an easter egg).
+// The three cabinets above the bench hold electronics gear; the two tall lockers by the exit hold work clothes, a backpack and a photo.
+const lockers=[]
+{
+ const shellMat=mat(0x171a20,.45),liner=mat(0x4a525d,.2,.75),navy=mat(0x2c4f86,0,.9),navyDark=mat(0x1d3559,0,.9),canvas=mat(0x6b7a45,0,.9),canvasDark=mat(0x4c5830,0,.9),tan=mat(0x9a6a3c,.05,.8),hardHat=mat(0xf2c21a,.1,.5),tape=flat(0xe9dfa8),meter=mat(0xf0b400,.05,.6),drawer=mat(0xc8d3dc,.1,.5),board=mat(0xf3efe2,0,.8)
+ const photo=new Image();photo.src=lockerPhoto;await photo.decode()
+ const photoMat=flat(0xffffff,{map:tex(photo.width,photo.height,a=>a.drawImage(photo,0,0))})
+ const t=.014
+ const build=(parent,x,y,z,w,h,d,swing,tall,side=1)=>{ // side -1 hinges the door on its left edge instead
+  const n=lockers.length,g=place(parent,x,y,z);g.userData.item='locker'+n
+  box(g,liner,0,0,-d/2+t/2,w-.004,h-.004,t)
+  for(const k of sg){box(g,shellMat,k*(w/2-t/2),0,0,t,h,d,.004);box(g,shellMat,0,k*(h/2-t/2),0,w,t,d,.004)}
+  for(const k of sg)box(g,liner,k*(w/2-t-.001),0,0,.002,h-t*2,d-t)
+  // the door hangs on its right edge, so the inside faces the room when it swings open
+  const hinge=place(g,side*(w/2-.004),0,d/2)
+  box(hinge,shellMat,side*(-w/2+.004),0,.008,w-.008,h-.006,.016,.004)
+  box(hinge,liner,side*(-w/2+.004),0,-.0005,w-.04,h-.04,.002)
+  if(tall){box(hinge,steel,side*(-w+.09),-.05,.03,.045,.268,.03,.012);for(let v=0;v<5;v++)box(hinge,black,side*(-w/2+.004),.71+v*.057,.0165,.435,.029,.003)}
+  else{box(hinge,steel,-w+.05,0,.021,.014,.12,.012,.004);for(let v=0;v<3;v++)box(hinge,black,-w/2+.004,h/2-.05-v*.018,.0165,w*.5,.006,.002)}
+  lockers.push({hinge,open:0,target:0,swing:swing*side})
+  return {g,hinge,w,floor:-h/2+t}
+ }
+ const shelf=(g,w,d,y)=>box(g,liner,0,y,-.01,w-t*2,.012,d-.06)
+ // --- cabinets above the bench ---
+ { // multimeter with its leads, and spools of hook-up wire
+  const {g,floor}=build(exhibits,-1.83425,2.195,.465,.3815,.46,.5,2)
+  const m=place(g,-.07,floor,.02,.25);m.rotation.x=-.18
+  box(m,meter,0,.1,0,.1,.19,.04,.014);box(m,black,0,.15,.021,.075,.05,.002);box(m,mat(0x9fb5a3,0,.6),0,.15,.0225,.062,.038,.001)
+  cyl(m,black,0,.075,.024,.03,.01,'z',24);box(m,white,0,.085,.03,.006,.022,.002)
+  for(const [k,c] of [[-1,black],[1,red]]){cyl(m,c,k*.025,.022,.022,.007,.006,'z',10);line(g,c,[[-.07+k*.02,floor+.03,.05],[-.05+k*.05,floor+.006,.12],[.02+k*.03,floor+.006,.14],[.08,floor+.008,.08+k*.03]],.004,true)}
+  for(const [n,c] of [red,blue,black,mat(0x2e9d4f,0,.6)].entries()){cyl(g,c,.1,floor+.03+n*.052,-.08,.045,.042,'y',22);for(const q of sg)cyl(g,dark,.1,floor+.03+n*.052+q*.023,-.08,.055,.004,'y',22)}
+ }
+ { // component organiser: a cabinet of small parts drawers, with reels of solder beside it
+  const {g,floor}=build(exhibits,-1.248,2.195,.465,.763,.46,.5,2)
+  box(g,dark,-.12,floor+.17,-.06,.44,.34,.16,.008)
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){box(g,drawer,-.12+(c-2.5)*.07,floor+.04+r*.064,.022,.062,.054,.006,.002);box(g,black,-.12+(c-2.5)*.07,floor+.03+r*.064,.027,.026,.008,.004)}
+  for(let n=0;n<3;n++){const y=floor+.03+n*.058;cyl(g,silver,.24,y,-.04,.05,.04,'y',24);for(const q of sg)cyl(g,blue,.24,y+q*.022,-.04,.06,.004,'y',24)}
+  for(let n=0;n<2;n++)box(g,n?mat(0xe8862a,.05,.6):drawer,.24,floor+.015+n*.03,.13,.16,.028,.11,.006).rotation.y=n*.2
+ }
+ { // bench power supply, breadboards and a tray of microcontroller boards
+  const {g,floor}=build(exhibits,-.471,2.195,.465,.763,.46,.5,2)
+  const psu=place(g,-.19,floor,-.04,.12)
+  box(psu,mat(0x8d949c,.5,.45),0,.08,0,.26,.16,.22,.008);box(psu,black,0,.08,.111,.25,.15,.002)
+  label(psu,'12.0V',-.055,.115,.113,.12,.05,'#ff5a4d','#190707');label(psu,'1.50A',-.055,.058,.113,.12,.05,'#6df08a','#07190b')
+  for(const y of [.115,.058])cyl(psu,dark,.06,y,.118,.02,.014,'z',20)
+  for(const [k,c] of [[-1,black],[1,red]])cyl(psu,c,.095+k*.0,.03+(k>0?.03:0),.118,.011,.016,'z',14)
+  for(let n=0;n<2;n++){const b=place(g,.16,floor+.008+n*.02,.04+n*.02,.15-n*.3);box(b,board,0,0,0,.24,.014,.085,.003);for(const q of sg)box(b,red,0,.0075,q*.034,.22,.001,.004);box(b,dark,0,.0075,0,.22,.001,.006)}
+  box(g,dark,.2,floor+.012,-.13,.2,.024,.12,.004)
+  for(let n=0;n<3;n++){box(g,teal,.14+n*.06,floor+.028,-.13,.045,.006,.09);box(g,black,.14+n*.06,floor+.034,-.15,.03,.008,.03);box(g,silver,.14+n*.06,floor+.034,-.1,.02,.008,.014)}
+ }
+ // --- tall lockers by the exit ---
+ { // spare jumpsuit on a hanger, hard hat on the shelf, boots on the floor
+  const {g,w,floor}=build(exhibitsRight,-1.65,1.137,.464,.735,2.273,.531,1.85,true,-1)
+  shelf(g,w,.531,.86)
+  rod(g,steel,[-w/2+t,.76,0],[w/2-t,.76,0],.009)
+  line(g,steel,[[0,.76,0],[0,.72,0]],.004);line(g,black,[[-.19,.64,0],[0,.71,0],[.19,.64,0]],.008)
+  box(g,navy,0,.38,0,.38,.56,.12,.05)
+  for(const k of sg){box(g,navy,k*.235,.36,0,.11,.56,.1,.045).rotation.z=k*.09;box(g,navy,k*.095,-.3,0,.17,.86,.11,.05);box(g,navyDark,k*.095,-.71,.002,.172,.05,.112,.01)}
+  for(const k of sg)box(g,navyDark,k*.055,.66,.03,.11,.05,.08,.012).rotation.z=-k*.5
+  box(g,steel,0,.25,.061,.008,.82,.002);box(g,navyDark,0,.09,.002,.385,.05,.122,.01)
+  box(g,white,.1,.52,.061,.1,.045,.002);box(g,red,-.1,.52,.061,.1,.014,.002)
+  for(const k of sg)box(g,navyDark,k*.1,.3,.061,.11,.1,.003,.002)
+  const hat=place(g,-.08,.866,.02)
+  mesh(hat,new T.SphereGeometry(.13,28,14,0,pi*2,0,pi/2),hardHat).scale.set(1,.9,1.15)
+  cyl(hat,hardHat,0,.005,.025,.152,.01,'y',28).scale.set(1,1,1.2);box(hat,hardHat,0,.065,0,.026,.117,.27,.01)
+  for(const k of sg){
+   const boot=place(g,k*.11,floor,.0,k*.1)
+   box(boot,black,0,.02,0,.13,.04,.34,.014);box(boot,tan,0,.078,.03,.12,.085,.27,.034);box(boot,tan,0,.19,-.075,.115,.19,.14,.036)
+   for(let n=0;n<4;n++)box(boot,black,0,.12+n*.032,-.003,.07,.006,.004)
+  }
+ }
+ { // backpack, cap, toolbox, bottle and mug, with the photo taped inside the door
+  const {g,hinge,w,floor}=build(exhibitsRight,-.91,1.137,.464,.735,2.273,.531,2.7,true) // opens wide so the photo inside the door faces the room
+  shelf(g,w,.531,.86);shelf(g,w,.531,-.1)
+  const pack=place(g,-.06,-.094,-.02,.15);pack.scale.setScalar(1.75)
+  box(pack,canvas,0,.16,0,.24,.32,.15,.05);box(pack,canvasDark,0,.1,.075,.18,.14,.04,.02);box(pack,canvasDark,0,.27,.07,.2,.02,.02,.008)
+  line(pack,black,[[-.05,.31,0],[-.03,.36,0],[.03,.36,0],[.05,.31,0]],.008,true)
+  for(const k of sg)line(pack,black,[[k*.07,.3,.07],[k*.085,.16,.085],[k*.08,.03,.07]],.009,true)
+  box(pack,steel,0,.215,.077,.16,.004,.002)
+  cyl(g,red,-.14,.906,-.02,.1,.075,'y',24);box(g,red,-.14,.876,.11,.17,.01,.13,.005);cyl(g,white,-.14,.945,-.02,.016,.005,'y',10)
+  for(let n=0;n<3;n++)box(g,[navy,navyDark,board][n],.15,.89+n*.05,-.03,.26,.048,.3,.016)
+  box(g,red,-.05,floor+.11,.0,.46,.2,.24,.015);box(g,black,-.05,floor+.215,.0,.47,.02,.25,.006);line(g,black,[[-.17,floor+.225,0],[-.12,floor+.29,0],[.02,floor+.29,0],[.07,floor+.225,0]],.012,true)
+  for(const k of sg)box(g,steel,-.05+k*.15,floor+.16,.123,.04,.05,.008,.003)
+  cyl(g,blue,.26,floor+.14,-.06,.05,.28,'y',20);cyl(g,black,.26,floor+.3,-.06,.03,.04,'y',16)
+  cyl(g,white,.25,-.04,.08,.05,.11,'y',22);ring(g,white,.302,-.04,.08,.032,.009);cyl(g,black,.25,.0155,.08,.043,.002,'y',22)
+  const pw=.4,ph=pw*photo.height/photo.width
+  const pic=place(hinge,-w/2+.004,.32,-.0025);pic.rotation.y=pi;pic.rotation.z=.035
+  box(pic,white,0,0,-.0005,pw+.03,ph+.03,.001)
+  mesh(pic,new T.PlaneGeometry(pw,ph),photoMat,0,0,.0005)
+  for(const k of sg)box(pic,tape,k*.13,ph/2+.008,.001,.09,.036,.0006).rotation.z=k*.2
+ }
 }
 // desk models on the bench under the stickers, built at real size in metres and scaled down
 {
@@ -637,7 +723,7 @@ for(let s of sg){
 function batch(p){let sets=new Map;p.updateWorldMatrix(true,true);let inv=p.matrixWorld.clone().invert()
 p.traverse(o=>{if(!o.isMesh||o.material.transparent)return;let a=sets.get(o.material)||[];a.push(o);sets.set(o.material,a)})
 for(let [m,a] of sets){if(a.length<2)continue;let parts=a.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute("uv");g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.removeFromParent();return g});mesh(p,mergeGeometries(parts),m)}}
-car.remove(lamp);[car,lamp,bay,left,back,right,front].forEach(batch);car.add(lamp);left.add(exhibits)
+car.remove(lamp);[car,lamp,bay,left,back,right,front].forEach(batch);car.add(lamp);left.add(exhibits);right.add(exhibitsRight)
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
 views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
@@ -678,7 +764,7 @@ const stories={
 }
 const hint=$('#hint'),detail=$('#detail'),canvas=r.domElement,ray=new T.Raycaster()
 left.updateWorldMatrix(true,true)
-const regions=exhibits.children.map(g=>new T.Box3().setFromObject(g).expandByScalar(.01))
+const regions=[...exhibits.children,...exhibitsRight.children].map(g=>new T.Box3().setFromObject(g).expandByScalar(g.userData.item?.startsWith('locker')?.75:.01)) // room for an open door
 function pickCar(e){
  if(detail.open||move||view===5)return null
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
@@ -689,18 +775,22 @@ function pickCar(e){
 }
 const pick=e=>pickItem(e)||pickCar(e)
 function pickItem(e){
- if(!left.visible||detail.open||move)return null
+ if(detail.open||move)return null
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
  if(!regions.some(b=>ray.ray.intersectsBox(b)))return null
- const hit=ray.intersectObject(exhibits,true)[0]
+ let hit=null
+ for(const [wall,props] of [[left,exhibits],[right,exhibitsRight]]){
+  const first=wall.visible&&ray.intersectObject(props,true)[0]
+  if(first&&(!hit||first.distance<hit.distance))hit=first
+ }
  if(!hit)return null
  const nearer=o=>o.visible&&ray.intersectObject(o,true).some(h=>h.distance<hit.distance-.002)
- if(left.children.some(o=>o!==exhibits&&nearer(o))||nearer(car)||nearer(back)||nearer(right)||nearer(front))return null
+ if([left,right].some(wall=>wall.visible&&wall.children.some(o=>o!==exhibits&&o!==exhibitsRight&&nearer(o)))||nearer(car)||nearer(back)||nearer(front))return null
  let o=hit.object
- while(o&&o!==exhibits){if(o.userData.item){canvas.hitX=o.position.x;return o.userData.item};o=o.parent}
+ while(o&&o!==exhibits&&o!==exhibitsRight){if(o.userData.item){canvas.hitX=o.position.x;return o.userData.item};o=o.parent}
  return null
 }
-// red halo round whatever the pointer is over: every prop in the hovered section, or the car.
+// red halo round whatever the pointer is over: every prop in the hovered section, a locker, or the car.
 // Each mesh gets two back-face shells pushed outward on screen, a tight bright one and a wide faint one.
 const haloShells=new Map,haloMats=new Map
 function haloMat(grow,opacity,outside){
@@ -730,7 +820,7 @@ function haloBuild(root,outside=false){
 }
 let haloOn=null
 function setHalo(key){
- const group=key==null?null:key==='cabin'?'cabin':stories[key][0]
+ const group=key==null?null:key==='cabin'||key.startsWith('locker')?key:stories[key][0]
  if(group===haloOn)return
  if(haloOn!==null)haloShells.get(haloOn).forEach(o=>o.visible=false)
  haloOn=group;dirty=true // the scene only redraws on demand
@@ -738,7 +828,7 @@ function setHalo(key){
  if(!haloShells.has(group)){
   const roots=[]
   if(group==='cabin')roots.push(car)
-  else exhibits.traverse(o=>{if(o.userData.item&&stories[o.userData.item][0]===group)roots.push(o)})
+  else for(const props of [exhibits,exhibitsRight])props.traverse(o=>{const item=o.userData.item;if(item&&(item===group||stories[item]?.[0]===group))roots.push(o)})
   haloShells.set(group,roots.flatMap(o=>haloBuild(o,group==='cabin')))
  }
  haloShells.get(group).forEach(o=>o.visible=true)
@@ -764,7 +854,10 @@ function showHint(e){
  if(!key){clearHint();return}
  setHalo(key)
  canvas.style.cursor='pointer'
- if(key==='cabin'){
+ if(key.startsWith('locker')){
+  hint.querySelector('span').textContent='Locker'
+  hint.querySelector('small').textContent=lockers[+key.slice(6)].target?'Click to close':'Click to open'
+ }else if(key==='cabin'){
   hint.querySelector('span').textContent='Cabin'
   hint.querySelector('small').textContent='Audi RS6 · Click to sit inside'
  }else{
@@ -817,7 +910,8 @@ canvas.addEventListener('pointerup',e=>{
  const start=press;press=null
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
- if(start.key==='cabin')select(5)
+ if(start.key.startsWith('locker')){const l=lockers[+start.key.slice(6)];l.target=l.target?0:1;dirty=true;hoverPoint=e}
+ else if(start.key==='cabin')select(5)
  else select(6+stories[start.key][0],false,null,start.key)
 })
 function leave(){clearHint();hoverPoint=null;press=null}
@@ -853,6 +947,9 @@ camera.fov=T.MathUtils.lerp(move.fov,view==5?82:view==8&&!focusView?59:34,t);cam
  move=null;dirty=true
 }}
 controls.update()
+// swing any locker door that is on its way open or shut
+{const now=performance.now(),step=Math.min((now-(lockers.last||now))/450,.25);lockers.last=now
+for(const l of lockers)if(l.open!==l.target){l.open+=Math.sign(l.target-l.open)*Math.min(Math.abs(l.target-l.open),step||.02);l.hinge.rotation.y=l.swing*l.open*l.open*(3-2*l.open);dirty=true}}
 if(readyItem?.after&&now>=readyItem.after)openItem(readyItem.key)
 if(!dirty&&!hoverPoint)return;const repaint=dirty;dirty=false
 left.visible=camera.position.x>-2.96
