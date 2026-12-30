@@ -1,6 +1,12 @@
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import bytes from './opt.glb'
+import logoBearFlag from './stickers/bearflag.jpeg'
+import logoRivian from './stickers/rivian.png'
+import logoZipcar from './stickers/zipcar.png'
+import logoAvis from './stickers/avis.jpeg'
+import logoSkully from './stickers/skully.jpeg'
+import logoAdt from './stickers/adt.png'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -219,10 +225,11 @@ box(p,dark,x,1.55,.248,w,.875,.093)
 box(p,white,x,1.941,.39,w-.095,.025,.16)
 for(let i=0;i<n;i++){
 let u=x+(i-(n-1)/2)*.777
-if(i>=2){box(p,dark,u,2.195,.465,.763,.46,.50,.023)
-box(p,steel,u,2.025,.73,.58,.026,.021)}
+if(i>=2){let k=i==2?.5:1,c=u+(1-k)*.3815 // the cabinet nearest the diplomas is half width
+box(p,dark,c,2.195,.465,.763*k,.46,.50,.023)
+box(p,steel,c,2.025,.73,.58*k,.026,.021)}
 for(let j=0;j<5;j++){box(p,red,u,.214+j*.177,.966,.746,.161,.036,.009);box(p,black,u,.264+j*.177,.994,.67,.035,.026)}
-for(let j=0;j<6;j++){let v=u-.29+.107*j,y=1.74-j*.019
+if(i>=2)for(let j=0;j<6;j++){let v=u-.29+.107*j,y=1.74-j*.019 // no wrenches under the diplomas: stickers go there
 box(p,steel,v,y,.32,.022,.168+j*.034,.031);ring(p,silver,v,1.844,.323,.031,.009)}
 if(i<2)for(let j=0;j<3;j++){cyl(p,j==1?red:steel,u+.089*j,1.237,.628,.037,.25);cyl(p,black,u+.089*j,1.375,.628,.024,.033)}
 }
@@ -269,6 +276,20 @@ for(let i=0;i<2;i++){
  for(let j of [-1,1]){a.fillStyle='#933121';a.beginPath();a.moveTo(479,555);a.lineTo(480+j*78,641);a.lineTo(480+j*27,628);a.fill()}
  for(let r of [67,57,49,40]){a.fillStyle=r%2&&r!=57?'#c79837':'#946422';a.beginPath();a.arc(480,539,r,0,pi*2);a.fill()}
  })
+}
+// company stickers on the tool board under the diplomas, at loose angles
+const stickerArt=[[logoBearFlag,-3.73,1.715,-.17,.30],[logoRivian,-3.35,1.745,.13,.27],[logoZipcar,-2.96,1.70,-.09,.27],[logoAvis,-3.50,1.425,.08,.42],[logoSkully,-3.03,1.405,-.21,.35],[logoAdt,-2.63,1.50,.22,.26]]
+for(let k=0;k<stickerArt.length;k++){
+ const [src,x,y,tilt,width]=stickerArt[k],img=new Image()
+ img.src=src;await img.decode()
+ const pad=20,W=img.width+pad*2,H=img.height+pad*2
+ const art=tex(W,H,a=>{
+  a.fillStyle='#fdfdfb';a.beginPath();a.roundRect(1,1,W-2,H-2,30);a.fill()
+  a.strokeStyle='#0003';a.lineWidth=2;a.stroke()
+  a.save();a.beginPath();a.roundRect(pad,pad,img.width,img.height,14);a.clip();a.drawImage(img,pad,pad);a.restore()
+ })
+ const s=mesh(left,new T.PlaneGeometry(width,width*H/W),flat(0xffffff,{map:art,transparent:true}),x,y,.2965+k*.0012)
+ s.rotation.z=tilt
 }
 const desk=place(exhibits,-1.26,1.115,.637)
 desk.userData.item='solder'
@@ -356,7 +377,7 @@ p.traverse(o=>{if(!o.isMesh||o.material.transparent)return;let a=sets.get(o.mate
 for(let [m,a] of sets){if(a.length<2)continue;let parts=a.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute("uv");g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.removeFromParent();return g});mesh(p,mergeGeometries(parts),m)}}
 car.remove(lamp);[car,lamp,bay,left,back,right,front].forEach(batch);car.add(lamp);left.add(exhibits)
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
-views.push([-1.25,2.45,3.36,-3.47,2.32,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
+views.push([-.45,2.2,3.33,-3.47,2.05,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
 topics.forEach((b,j)=>b.onclick=()=>select(j+6))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}

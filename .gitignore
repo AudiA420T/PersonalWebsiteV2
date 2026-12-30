@@ -13,3 +13,4 @@ node_modules/
 !/work/package-lock.json
 !/work/opt.glb
 !/work/claude-test.mjs
+!/work/stickers/
