@@ -158,13 +158,11 @@ for(let side of sg){
  glow(back,x,1.62,.525,.354,3.95,0xff1733)
 }
 box(back,black,0,2.96,.405,3.49,.28,.29,.056)
-label(back,'01',0,1.72,.419,2.9,1.43,'#adb4bc')
 for(let x of [-1.2,-.4,.4,1.2]){
  box(back,black,x,2.498,.419,.709,.214,.022,.01)
  box(back,tinted,x,2.498,.437,.647,.164,.022)
 }
 box(back,black,-2.741,2.5,.271,1.79,.94,.133,.045)
-for(let i=0;i<4;i++)ring(back,white,-2.741+(i-1.5)*.296,2.5,.37,.199,.026)
 glow(back,-2.741,2.5,.4,2.2,1.1,0xc7dfff,.24)
 box(back,black,2.74,2.49,.25,1.54,.82,.12,.035)
 for(let j=0;j<8;j++)box(back,steel,2.74,2.19+.087*j,.326,1.42,.034,.08,.009).rotation.x=.32
@@ -198,8 +196,74 @@ function shopWindows(g,x,y,w,h){
 for(let s of sg)shopWindows(front,1.946*s,2.48,3.15,.943)
 shopWindows(right,2.22,2.482,3.39,.943)
 box(front,black,0,1.136,.255,3.56,.905,.14,.04)
-label(front,"CLINT'S SHOP",0,1.17,.334,3.06,.536)
-box(front,hot,0,.816,.337,2.92,.024,.014)
+// wall in front of the car: an old-time painted shop sign beside the Audi rings
+{
+ const oxblood='#7d1d17',navy='#1c2a3a',cream='#efe1bf'
+ const sign=tex(1024,512,(a,W,H)=>{
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+  a.beginPath();a.roundRect(4,4,W-8,H-8,34);a.clip()
+  a.fillStyle=cream;a.fillRect(0,0,W,H)
+  // sunburst behind the lettering
+  a.save();a.translate(W/2,H*.56);a.fillStyle='rgba(196,150,74,.2)'
+  for(let n=0;n<28;n++){a.rotate(Math.PI*2/28);a.beginPath();a.moveTo(0,0);a.lineTo(-22,-700);a.lineTo(22,-700);a.fill()}
+  a.restore()
+  // borders
+  a.lineWidth=16;a.strokeStyle=oxblood;a.beginPath();a.roundRect(18,18,W-36,H-36,24);a.stroke()
+  a.lineWidth=3;a.strokeStyle=navy;a.beginPath();a.roundRect(38,38,W-76,H-76,14);a.stroke()
+  // "CLINT'S" on an arch
+  a.font='bold 118px Georgia, "Times New Roman", serif';a.textAlign='center';a.textBaseline='alphabetic'
+  const word="CLINT'S",R=760,gap=10,widths=[...word].map(c=>a.measureText(c).width+gap),total=widths.reduce((p,c)=>p+c,0)
+  for(const [dx,dy,col] of [[5,5,navy],[0,0,oxblood]]){
+   let at=-total/2
+   for(let n=0;n<word.length;n++){
+    const ang=(at+widths[n]/2)/R
+    a.save();a.translate(W/2+dx+R*Math.sin(ang),172+dy+R*(1-Math.cos(ang)));a.rotate(ang);a.fillStyle=col;a.fillText(word[n],0,0);a.restore()
+    at+=widths[n]
+   }
+  }
+  // "SHOP" in block capitals with a drop shadow and an inline
+  a.font='900 176px Georgia, "Times New Roman", serif'
+  a.fillStyle=oxblood;a.fillText('SHOP',W/2+7,352+7)
+  a.fillStyle=navy;a.fillText('SHOP',W/2,352)
+  a.lineWidth=3;a.strokeStyle=cream;a.strokeText('SHOP',W/2-2,352-2)
+  // ribbon with the trade line
+  a.fillStyle=oxblood;a.beginPath();a.moveTo(230,392);a.lineTo(794,392);a.lineTo(822,424);a.lineTo(794,456);a.lineTo(230,456);a.lineTo(202,424);a.closePath();a.fill()
+  a.fillStyle=cream;a.font='bold 34px Georgia, "Times New Roman", serif';a.fillText('SERVICE  \u2022  PARTS  \u2022  TUNING',W/2,436)
+  // emblems either side: a gear with crossed wrenches
+  const spanner=len=>{a.fillRect(-9,-len/2+16,18,len-32)
+   a.beginPath();a.arc(0,-len/2+10,24,0,Math.PI*2);a.arc(0,-len/2+10,11,0,Math.PI*2,true);a.fill()
+   a.beginPath();a.arc(0,len/2-10,26,0,Math.PI*2);a.fill()
+   a.save();a.fillStyle=cream;a.fillRect(-10,len/2-12,20,34);a.restore()}
+  for(const side of [-1,1]){
+   a.save();a.translate(W/2+side*372,300)
+   a.fillStyle=navy
+   for(let n=0;n<12;n++){a.save();a.rotate(n*Math.PI/6);a.fillRect(-11,-74,22,24);a.restore()}
+   a.beginPath();a.arc(0,0,58,0,Math.PI*2);a.fill()
+   a.fillStyle=cream;a.beginPath();a.arc(0,0,44,0,Math.PI*2);a.fill()
+   a.fillStyle=oxblood
+   for(const turn of [-.7,.7]){a.save();a.rotate(turn);spanner(170);a.restore()}
+   a.restore()
+  }
+  // five-point stars beside the arch
+  for(const side of [-1,1])for(const [dx,y,r] of [[316,130,17],[404,196,12]]){
+   a.fillStyle=oxblood;a.beginPath()
+   for(let n=0;n<10;n++){const q=n*Math.PI/5-Math.PI/2,k=n%2?r*.42:r;a.lineTo(W/2+side*dx+Math.cos(q)*k,y+Math.sin(q)*k)}
+   a.fill()
+  }
+  // age: darkened edges, rust specks and a few scratches
+  const edge=a.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);edge.addColorStop(0,'rgba(90,55,20,0)');edge.addColorStop(1,'rgba(90,55,20,.42)')
+  a.fillStyle=edge;a.fillRect(0,0,W,H)
+  for(let n=0;n<420;n++){const nearEdge=rnd()<.6,x=nearEdge?(rnd()<.5?rnd()*70:W-rnd()*70):rnd()*W,y=nearEdge&&rnd()<.5?(rnd()<.5?rnd()*60:H-rnd()*60):rnd()*H
+   a.fillStyle=`rgba(${110+rnd()*40|0},${60+rnd()*25|0},30,${.12+rnd()*.3})`;a.beginPath();a.arc(x,y,1+rnd()*4,0,Math.PI*2);a.fill()}
+  a.strokeStyle='rgba(239,225,191,.5)';a.lineWidth=1.5
+  for(let n=0;n<14;n++){const x=rnd()*W,y=rnd()*H;a.beginPath();a.moveTo(x,y);a.lineTo(x+rnd()*90-45,y+rnd()*26-13);a.stroke()}
+ })
+ box(front,steel,-.86,1.15,.328,1.62,.82,.008,.003)
+ mesh(front,new T.PlaneGeometry(1.58,.79),flat(0xffffff,{map:sign,transparent:true}),-.86,1.15,.336)
+ for(const k of sg)for(const q of sg)cyl(front,steel,-.86+k*.74,1.15+q*.345,.337,.014,.006,'z',10)
+ for(let i=0;i<4;i++)ring(front,white,.98+(i-1.5)*.296,1.26,.35,.199,.026)
+}
+box(front,hot,.98,.86,.337,1.3,.024,.014)
 box(right,black,-2.96,1.32,.293,1.49,2.64,.172)
 box(right,slat,-2.96,1.28,.389,1.34,2.56,.036)
 box(right,black,-2.96,1.907,.422,.89,.716,.052)
