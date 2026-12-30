@@ -1,0 +1,118 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clint's Shop</title><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fafafa;background:radial-gradient(ellipse at 48% 44%,#243143,#0d131e 59%,#06090f);font:14px Arial,sans-serif;user-select:none}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}header,footer,nav,aside{position:fixed;z-index:2;display:flex;align-items:center}header,footer{text-shadow:0 1px 6px #000,0 1px 14px #000}header{left:3vw;top:4vh;display:block;pointer-events:none}b{font-size:11px;letter-spacing:2.7px;text-transform:uppercase;color:#acb9c9}i{display:inline-block;width:22px;height:9px;background:#ff3043;transform:skew(-24deg);margin-right:12px}h1{font-size:clamp(26px,3.1vw,55px);letter-spacing:-.06em;margin:9px 0 5px}small{font-size:13px;color:#acb9c9}aside{right:3vw;top:4vh;gap:7px}button,nav{border:1px solid #ffffff20;background:#111822d9;color:#dde5f0;border-radius:10px;backdrop-filter:blur(14px)}button{display:grid;place-items:center;cursor:pointer;font:bold 12px Arial;height:41px;padding:0 11px}button:hover{background:#324057}button[aria-pressed=true]{color:#fff;background:#364458}svg{fill:none;stroke:currentColor;stroke-width:1.6;width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}nav{bottom:4vh;left:50%;transform:translateX(-50%);padding:4px;gap:3px}nav button{background:transparent;border:0;height:34px;border-radius:6px;padding:0 17px}nav button[aria-pressed=true]{color:#101722;background:#edf2f7}footer{bottom:calc(4vh + 14px);left:3vw;color:#dae1eb;font-size:12px;gap:8px}#error{position:fixed;top:48%;text-align:center;width:100%}@media(max-width:1280px){footer{bottom:1vh;left:50%;transform:translateX(-50%);white-space:nowrap}nav{bottom:5vh}}@media(max-width:640px){aside{top:16vh;left:3vw}nav button{padding:0 6px;font-size:11px}footer{font-size:10px}}
+</style>
+<header><button id=home title="Back to the shop view" aria-label="Clint's Shop: back to the shop view"><i></i><h1>Clint's Shop</h1></button><small>Audi RS6 &nbsp; / &nbsp; 2024 Avant GT &nbsp; / &nbsp; Nogaro Blue</small></header>
+<style>#home{all:unset;display:flex;align-items:center;gap:14px;cursor:pointer;pointer-events:auto;border-radius:8px}#home i{width:34px;height:14px;margin:0;flex:none}#home h1{margin:0 0 6px;font-size:clamp(30px,3.6vw,60px)}#home:hover h1{color:#fff;text-shadow:0 0 18px #ff304380,0 1px 6px #000}#home:focus-visible{outline:2px solid #fff;outline-offset:6px}</style>
+<aside>
+<button id=lights title="Running lights" aria-label="Running lights" aria-pressed=true><svg viewBox="0 0 24 24"><path d="M11 5Q25 6 21 15Q19 19 11 19Q8 12 11 5M2 7H7M2 12H6M2 17H7"/></svg></button>
+<button id=spin title="Auto rotate" aria-label="Auto rotate" aria-pressed=false><svg viewBox="0 0 24 24"><path d="M8 17C-3 15 0 7 12 7S27 15 15 17M17 13L14 17L18 20"/></svg></button>
+<button id=reset title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5 17M4 4V10H10"/></svg></button>
+<button id=full title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></aside>
+<footer>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Right-drag to pan</footer>
+<style>
+#fuel{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#213249 0,#101926 38%,#060a11 80%);transition:opacity .38s;isolation:isolate}
+#fuel:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 60px);mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+#fuel.done{opacity:0;pointer-events:none}
+#fuel section{text-align:center;width:min(340px,88vw)}
+#fuel svg{display:block;width:100%;height:min(45vh,345px);margin:12px auto 0;stroke:none;fill:initial}
+#fuel h2{font-size:clamp(26px,4.5vh,39px);margin:4px 0 11px;letter-spacing:-.05em}
+#fuel #error:not(:empty){position:static;display:block;min-height:2.5em;font:13px/1.5 Arial;color:#bbccdf}
+#needle{transform-origin:158px 128px;transform:rotate(-66deg);transition:transform .12s linear}
+#hoseFlow{stroke-dasharray:5 19;animation:pump .72s linear infinite}
+@keyframes pump{to{stroke-dashoffset:-48}}
+@media(prefers-reduced-motion:reduce){#fuel,#needle{transition:none}#hoseFlow{animation:none}}
+</style>
+<div id=fuel><section>
+<b><i></i>Clint's Shop</b>
+<svg viewBox="0 0 340 340" aria-hidden="true">
+<defs>
+<linearGradient id=redBody><stop stop-color="#720f21"/><stop offset=".075" stop-color="#f64650"/><stop offset=".16" stop-color="#df182c"/><stop offset=".78" stop-color="#bd0d21"/><stop offset=".94" stop-color="#930b21"/><stop offset="1" stop-color="#550613"/></linearGradient>
+<linearGradient id=brushed x2=".08" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#b1c1d3"/><stop offset=".53" stop-color="#566071"/><stop offset=".77" stop-color="#e5ebef"/><stop offset="1" stop-color="#788796"/></linearGradient>
+<radialGradient id=glowRed><stop stop-color="#f12d46" stop-opacity=".23"/><stop offset="1" stop-color="#e71533" stop-opacity="0"/></radialGradient>
+<path id=hose d="M222 178C277 176 225 285 276 284S304 174 292 137"/>
+</defs>
+<ellipse cx="163" cy="303" rx="160" ry="28" fill="url(#glowRed)"/>
+<ellipse cx="167" cy="302" rx="116" ry="10" fill="#030609" opacity=".76"/>
+<g fill="none"><use href="#hose" stroke="#020408" stroke-width="14"/><use href="#hose" stroke="#36465b" stroke-width="7"/><use id=hoseFlow href="#hose" stroke="#adbdcd" stroke-width="2.5"/>
+<path d="M289 100L265 71L240 63" stroke="url(#brushed)" stroke-width="10"/>
+<path d="M286 99l-15 5 4 27 17-3" stroke="#8797a8" stroke-width="6"/><path d="M282 95l12 40" stroke="#131920" stroke-width="19"/><path d="M279 93l5 20" stroke="#f62d40" stroke-width="22"/><path d="M289 129l4 12" stroke="url(#brushed)" stroke-width="13"/></g>
+<path d="M85 292V84Q85 38 129 38H187Q231 38 231 84V292Z" fill="url(#redBody)" stroke="#610b1e" stroke-width="2"/>
+<path d="M91 113V83Q91 43 130 43H187Q211 43 220 62" stroke="#ff8a85" stroke-width="2" fill="none"/>
+<rect x="96" y="60" width="124" height="119" rx="18" fill="url(#brushed)"/>
+<rect x="101" y="65" width="114" height="109" rx="14" fill="#111b26"/>
+<path d="M111 127A47 47 0 0 1 205 127" stroke="#fff2d7" fill="none" stroke-width="7" stroke-dasharray="2 5"/>
+<path d="M111 127A47 47 0 0 1 119 101" stroke="#ff3748" fill="none" stroke-width="7" stroke-dasharray="2 5"/>
+<g fill="#ebf5ff" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle"><text x="121" y="130">E</text><text x="195" y="130">F</text></g>
+<path id=needle d="M155 129L158 85L161 129Z" fill="#ff3847"/><circle cx="158" cy="128" r="5" fill="url(#brushed)"/>
+<text id=counter x="158" y="160" font-family="monospace" font-size="22" font-weight="bold" text-anchor="middle" fill="#d8ffff">0%</text>
+<rect x="82" y="185" width="152" height="9" rx="3" fill="url(#brushed)"/>
+<rect x="78" y="285" width="160" height="11" rx="3" fill="url(#brushed)"/><rect x="73" y="295" width="170" height="8" rx="3" fill="#080d15"/>
+</svg>
+<h2 role=status>Fueling Up</h2><div id=error role=alert></div>
+</section></div>
+<script>
+const pump=(()=>{
+ const el=id=>document.getElementById(id),container=el('fuel'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let current=0,target=10,ready=false,failed=false,last=performance.now()
+ const ui=[...document.querySelectorAll('aside,#home,#topics,.credits')]
+ ui.forEach(e=>e.inert=true)
+ function run(now){
+ if(failed)return
+ const dt=Math.min(85,Math.max(0,now-last));last=now
+ current=reduced?target:Math.min(target,current+dt*.069)
+ el('needle').style.transform='rotate('+(current*1.32-66)+'deg)'
+ el('counter').textContent=Math.floor(current)+'%'
+ if(current<100||!ready){requestAnimationFrame(run);return}
+ setTimeout(()=>{container.classList.add('done');ui.forEach(e=>e.inert=false);setTimeout(()=>container.remove(),420)},reduced?0:240)
+ }
+ requestAnimationFrame(run)
+ return {stage(n){target=n},
+ finish(){ready=true;this.stage(100)},
+ fail(message){failed=true;container.querySelector('h2').textContent='Loading stopped';el('error').textContent=message;el('hoseFlow').style.animation='none'}}
+})()
+</script>
+<style>.credits{position:fixed;right:3vw;bottom:calc(4vh + 14px);color:#bdc9d9;font-size:11px;z-index:3;text-shadow:0 1px 3px black}.credits a{color:inherit}@media(max-width:1280px){.credits{top:calc(4vh + 55px);bottom:auto}}@media(max-width:640px){.credits{top:calc(16vh + 52px);left:3vw}}</style>
+<div class=credits><a target=_blank rel=noopener href="https://sketchfab.com/3d-models/unpacked-exmods-audi-rs6gt-avant-59b8492b5cd24723b39787bcb13b6bc3">RS6 by MattDoesBlender</a> · <a target=_blank rel=noopener href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · Modified</div>
+<style>
+#topics{display:flex;position:fixed;left:50%;top:4vh;transform:translateX(-50%);z-index:5;background:#0a101aeb;border:1px solid #ffffff26;border-radius:11px;padding:3px}
+#topics button{border:0;background:transparent;white-space:nowrap;height:34px;padding:0 14px;border-radius:7px;backdrop-filter:none}
+#topics button:hover,#topics button[aria-pressed=true],#contact[aria-expanded=true]{background:#354660}
+#topics #contact{color:#f6fbff;border-left:1px solid #ffffff24}
+#links{position:absolute;top:48px;right:0;background:#101824f7;border:1px solid #ffffff28;border-radius:12px;width:266px;box-shadow:0 10px 34px #0006;padding:14px}
+#links strong{display:block;padding:5px 9px 11px}#links a{display:block;padding:11px 9px;color:#dce9ff;text-decoration:none;font-size:13px;border-top:1px solid #ffffff19}#links a:hover{background:#25374e}#links a:after{content:'↗';float:right}
+@media(max-width:960px){#topics{top:105px}#topics button{padding:0 9px;font-size:11px}#topics{max-width:99vw}aside{left:auto;top:4vh}.credits{top:auto;bottom:11vh;right:2vw;left:auto;font-size:9px}header small{font-size:11px}}
+@media(max-width:600px){aside{top:12px;gap:2px}aside button{width:32px;height:32px;padding:4px}header{top:12px}#topics{top:93px}#topics button{font-size:10px;padding:0 6px}#topics{width:max-content}}
+</style>
+<section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Hobbies</button><button>Personal life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
+<div id=links hidden><strong>Clinton Masterson</strong><a href="mailto:clinton.masterson@gmail.com">clinton.masterson@gmail.com</a><a href="https://www.linkedin.com/in/clinton-masterson-94196531/" target=_blank rel=noopener>LinkedIn</a><a href="https://github.com/AudiA420T" target=_blank rel=noopener>GitHub</a></div></section>
+<style>
+#hint{position:fixed;z-index:9;pointer-events:none;padding:11px 14px;border-radius:10px;border:1px solid #ffffff38;background:#0b121df7;box-shadow:0 6px 22px #0006;font-size:14px;font-weight:700}
+#hint small{display:block;margin-top:4px;font-size:12px;font-weight:400;color:#c1d3e7}
+#hint span:before{content:"";display:inline-block;background:#ff3043;width:13px;height:7px;transform:skew(-24deg);margin-right:9px}
+#detail{color:#f7faff;background:linear-gradient(140deg,#192637,#0d141f);border:1px solid #ffffff32;width:min(430px,92vw);padding:29px;border-radius:17px;box-shadow:0 20px 90px #000a;user-select:text}
+#detail::backdrop{background:#0309149e;backdrop-filter:blur(4px)}
+#detail h2{letter-spacing:-.04em;font-size:29px;line-height:1.1;margin:24px 0 12px}
+#detail p{color:#c7d3e3;line-height:1.58;font-size:15px;margin:0 0 24px}
+#closeDetail{position:absolute;right:14px;top:14px;height:32px;width:32px;font:21px Arial;padding:0}
+#inspectItem{background:#eef3fa;color:#101824;font-size:13px;padding:0 18px}
+#inspectItem:hover{background:#cbdef5}
+#detail button:focus-visible{outline:2px solid #80bfff;outline-offset:3px}
+</style>
+<div role=tooltip id=hint hidden><span></span><small>Click for details</small></div>
+<dialog id=detail aria-labelledby=itemName aria-describedby=itemStory>
+<button id=closeDetail aria-label="Close details" autofocus>×</button>
+<b><i></i><span id=category></span></b>
+<h2 id=itemName></h2><p id=itemStory></p>
+<div id=itemList></div><button id=inspectItem>Close</button>
+</dialog>
+<style>
+#detail{width:min(485px,94vw);max-height:90dvh}
+#detail h2{font-size:clamp(23px,3vw,29px);margin:21px 0 10px}
+#detail #itemStory{margin-bottom:15px}
+#itemList{max-height:36dvh;overflow:auto;scrollbar-color:#7286a1 #152130;margin:0 -6px 20px 0;padding-right:9px}
+#itemList article{padding:13px 0;border-top:1px solid #ffffff26}
+#itemList strong{font-size:16px}
+#itemList small{display:block;margin:4px 0 7px;font-size:12px;color:#9fc7ff;line-height:1.4}
+#itemList p{font-size:14px;line-height:1.47;margin:0}
+#itemList a{display:inline-block;color:#e5efff;margin-top:10px;text-underline-offset:3px}
+</style>

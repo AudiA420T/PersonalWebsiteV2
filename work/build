@@ -1,0 +1,4 @@
+set -e
+cd "$(dirname "$0")"
+node_modules/.bin/esbuild main.js --loader:.glb=binary --bundle --minify --outfile=app.js
+(cat head; echo '<script type=module>'; cat app.js; echo '</script><!--'; cat node_modules/three/LICENSE; echo '-->') > ../outputs/RS6.html

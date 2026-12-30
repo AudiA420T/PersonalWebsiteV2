@@ -1,0 +1,15 @@
+# Only the files needed to build and view the page are tracked.
+# Everything else in work/ is scratch: experiments, screenshots, logs.
+.gstack/
+.DS_Store
+node_modules/
+/outputs/*
+!/outputs/RS6.html
+/work/*
+!/work/main.js
+!/work/head
+!/work/build
+!/work/package.json
+!/work/package-lock.json
+!/work/opt.glb
+!/work/claude-test.mjs
