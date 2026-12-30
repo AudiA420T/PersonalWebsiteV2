@@ -951,7 +951,7 @@ function haloBuild(root,outside=false){
  for(const o of found){
   if(o.userData.sticker){
    // Only transparent pixels connected to the outside can carry the rim.
-   const src=o.material.map.image,pad=20,{width,height}=o.geometry.parameters
+   const src=o.material.map.image,pad=Math.round(src.width*.14),{width,height}=o.geometry.parameters
    const glowMap=tex(src.width+2*pad,src.height+2*pad,(a,w,h)=>{
     a.drawImage(src,pad,pad)
     const pixels=a.getImageData(0,0,w,h),rgba=pixels.data
@@ -971,7 +971,7 @@ function haloBuild(root,outside=false){
     // Limit the red falloff to the first few pixels beyond the silhouette.
     a.clearRect(0,0,w,h)
     a.shadowColor='#ff3043'
-    for(const blur of [5,10,15]){a.shadowBlur=blur;a.drawImage(src,pad,pad)}
+    for(const blur of [pad*.25,pad*.5,pad*.75]){a.shadowBlur=blur;for(let n=0;n<3;n++)a.drawImage(src,pad,pad)}
     const rim=a.getImageData(0,0,w,h)
     for(let i=0;i<exterior.length;i++){
      const k=i*4
@@ -981,7 +981,7 @@ function haloBuild(root,outside=false){
     a.putImageData(rim,0,0)
    })
    const extra=width*2*pad/src.width
-   const shell=new T.Mesh(new T.PlaneGeometry(width+extra,height+extra),new T.MeshBasicMaterial({map:glowMap,transparent:true,opacity:.52,depthWrite:false,blending:T.AdditiveBlending}))
+   const shell=new T.Mesh(new T.PlaneGeometry(width+extra,height+extra),new T.MeshBasicMaterial({map:glowMap,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}))
    shell.layers.set(1);shell.raycast=()=>{};shell.visible=false;shell.renderOrder=-1;o.add(shell);shells.push(shell)
    continue
   }
