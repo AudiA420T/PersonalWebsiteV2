@@ -114,5 +114,10 @@ const pump=(()=>{
 #itemList strong{font-size:16px}
 #itemList small{display:block;margin:4px 0 7px;font-size:12px;color:#9fc7ff;line-height:1.4}
 #itemList p{font-size:14px;line-height:1.47;margin:0}
+#itemList ul{margin:0;padding-left:18px;color:#c7d3e3;font-size:14px;line-height:1.47}
+#itemList li+li{margin-top:6px}
+#itemList .heading{padding:16px 0 4px}
+#itemList h3{margin:0;font-size:19px;letter-spacing:-.02em}
+#itemList{max-height:52dvh}
 #itemList a{display:inline-block;color:#e5efff;margin-top:10px;text-underline-offset:3px}
 </style>

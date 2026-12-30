@@ -303,15 +303,24 @@ function wrench(p,x,top,len,k){
 function bench(p,x,n){
 let w=n*.777
 pool(p,x,.771,w*1.5,1.72)
-box(p,black,x,.536,.573,w,1.035,.747,.024)
+box(p,black,x-1.1655,.536,.573,1.554,1.035,.747,.024);box(p,black,x+1.554,.536,.573,.777,1.035,.747,.024) // open knee space under the oscilloscope
+box(p,dark,x+.3885,.536,.215,1.554,1.035,.03)
 box(p,steel,x,1.069,.589,w+.05,.082,.793,.014)
 box(p,dark,x,1.55,.248,w,.875,.093)
 box(p,white,x,1.941,.39,w-.095,.025,.16)
 for(let i=0;i<n;i++){
 let u=x+(i-(n-1)/2)*.777
-for(let j=0;j<5;j++){box(p,red,u,.214+j*.177,.966,.746,.161,.036,.009);box(p,black,u,.264+j*.177,.994,.67,.035,.026)}
+if(i!==2&&i!==3)for(let j=0;j<5;j++){box(p,red,u,.214+j*.177,.966,.746,.161,.036,.009);box(p,black,u,.264+j*.177,.994,.67,.035,.026)}
 if(i>=2)for(let j=0;j<6;j++)wrench(p,u-.29+.107*j,1.85,.2+j*.034,.78+j*.075) // none under the diplomas: stickers go there
 }
+// shop chair pulled up to the knee space, turned slightly as if someone just got up
+{const c=place(p,x+.3885,0,1.02,-.35)
+ for(let k=0;k<5;k++){const a=k*pi*.4;rod(c,steel,[0,.09,0],[Math.sin(a)*.3,.06,Math.cos(a)*.3],.018);cyl(c,black,Math.sin(a)*.3,.03,Math.cos(a)*.3,.03,.035,'x',14)}
+ cyl(c,steel,0,.36,0,.028,.56,'y',16);cyl(c,black,0,.2,0,.045,.22,'y',16);ring(c,steel,0,.3,0,.2,.012,'y')
+ for(let k=0;k<3;k++){const a=k*pi*2/3;rod(c,steel,[0,.3,0],[Math.sin(a)*.2,.3,Math.cos(a)*.2],.008)}
+ box(c,black,0,.68,0,.46,.08,.44,.035)
+ for(const k of sg)rod(c,steel,[k*.12,.66,.2],[k*.12,.98,.27],.012)
+ box(c,black,0,1.03,.275,.42,.28,.06,.028)}
 const taskLight=p.localToWorld(V(x,1.779,.63));light(scene,taskLight.x,taskLight.y,taskLight.z,0xffdab4,1.25,1.8)
 }
 bench(left,-2.025,5)
@@ -378,7 +387,7 @@ const lockers=[]
   box(hinge,liner,side*(-w/2+.004),0,-.0005,w-.04,h-.04,.002)
   if(tall){box(hinge,steel,side*(-w+.09),-.05,.03,.045,.268,.03,.012);for(let v=0;v<5;v++)box(hinge,black,side*(-w/2+.004),.71+v*.057,.0165,.435,.029,.003)}
   else{box(hinge,steel,-w+.05,0,.021,.014,.12,.012,.004);for(let v=0;v<3;v++)box(hinge,black,-w/2+.004,h/2-.05-v*.018,.0165,w*.5,.006,.002)}
-  lockers.push({hinge,open:0,target:0,swing:swing*side})
+  lockers.push({g,hinge,open:0,target:0,swing:swing*side,tall})
   return {g,hinge,w,floor:-h/2+t}
  }
  const shelf=(g,w,d,y)=>box(g,liner,0,y,-.01,w-t*2,.012,d-.06)
@@ -732,35 +741,48 @@ function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria
 $('#contact').onclick=()=>contact($('#links').hidden)
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#topics'))contact(false)})
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!detail.open){if(!$('#links').hidden){contact(false);$('#contact').focus()}else select(0)}})
+// Detail panels. The wording and order follow the personal site: Experience then Education, Projects, Hobbies.
+// Each entry is [name, subtitle, body, link]; a body may be a list of bullet points, and an entry with only a name is a section heading.
 const career=[
- ['Bear Flag Robotics','Product Lead · From Jan 2023','I work with customers to test autonomous tractors and build tools for managing multiple machines in John Deere Operations Center.'],
- ['Rivian','Staff Product Manager · Apr 2021 – Dec 2022','I led ServiceOS, the web and mobile platform that advisors and technicians use to service vehicles and bill for repairs.'],
- ['Zipcar','Product Manager, Telematics & Core Platform · Mar 2019 – Mar 2021','I introduced hardware for instant trips and led the platform rebuild that helped launch Flexcar.'],
- ['Avis Budget Group','Connected Car · Mar 2017 – Mar 2019','I built QuickPass so travelers could skip the counter at 63 airports. A field app I developed saved $5 million a year.'],
- ['SKULLY Helmets','Product Manager · Jun 2015 – Aug 2016','I led six engineers working on mobile apps, helmet software, and firmware for a head-up display.'],
- ['ADT Security','Product Manager · Sep 2013 – Jun 2015','I took ADT Canopy from concept to launch and helped develop the LG Smart Security device.']
+ ['Bear Flag Robotics','Staff Product Manager (01/2023 - Present)',['Bear Flag aims to reduce the cost of growing food while increasing global food production']],
+ ['Rivian','Sr. Product Manager (04/2021 - 12/2022)',['Keeping the world adventurous']],
+ ['Zipcar','Product Manager, Telematics & Core Platform (03/2019 - 03/2021)',['Deployed new hardware that enables instant trips. This hardware allows for increased revenue and lower vehicle operations costs through a reduction in complexity and improved member experience.','Migrated all Zipcar vehicles to a new technology platform. The Platform team oversaw architectural decisions and built various tools and components to serve our external customers and internal stakeholders.','Given the Zipcar Value Award of the year for "Delivering Results". This award is chosen by leadership to recognize an individual who has created enduring value through profits and growth.']],
+ ['Avis Budget Group (includes Zipcar)','Connected Car (03/2017 - 03/2019)',['Developed the first-ever internal mobile application for the Avis Field Team with an NPS score of 83. This app has driven $5M of annual cost savings by streamlining manual tasks.','Built multiple backend products that combined connected vehicle data to automate the rental experience. Savings to date are $15M and growing.']],
+ ['SKULLY Helmets','Product Manager (06/2015 - 08/2016)',['Product Manager for the first ever HUD connected Motorcycle Helmet, the SKULLY AR-1. It overlays driving directions, incoming call data, and other important information to the customer.','Managed everything from creating customer personas to ongoing product & agile software activities - user stories, wireframing, sprint planning, backlog, design, & testing.']],
+ ['ADT Security','Product Manager (09/2013 - 06/2015)',['Product Manager for the first ever ADT-created mobile application, now known as ADT Go. This product is used around the world by thousands of families to protect their loved ones.','Worked on partnerships with Nest, Ring, August, and other home automation partners.','Other projects included an energy saving algorithm for ADT Pulse customers and data analytics on home events to create customized events.']]
+]
+const education=[
+ ['Arizona State University','Student (2020 - 2022)',['Masters Degree, Computer Science']],
+ ['University of Maryland','Student (2007 - 2011)',['Bachelors Degree, Sociology']]
+]
+const experience=[...career,['Education'],...education]
+const audiProjects=[
+ ['Fastest Audi B6 A4 in the Country','','I built the the fastest B6 A4 in the country. It made 464awhp and ran a 12.1.'],
+ ['B6 2.7T Swap','','I completed and documented the B6 2.7T Engine Swap. It evolved into a business for 8 years making wiring harnesses'],
+ ['Fixing a broken B8 S4','','I bought a B8 S4 with a broken dual clutch transmission and fixed it with new clutches and mechatronic unit']
+]
+const espProjects=[
+ ['ESP32 Temperature Sensor with LCD','','I wanted to make an easy inside/outside temperature sensor utilizing the built-in LCD.','https://github.com/AudiA420T/Weather-ESP32-T-Display-S3'],
+ ['ESP32 Door Buzzer System','','My ESP32 will send a push message when someone buzzes, and I can let them in using the Blynk app.','https://github.com/AudiA420T/ESP32-Doorbell-Buzzer']
+]
+const hobbies=[
+ ['Travel','','Egypt, Jordan, Macchu Picchu, Chichen Itza, ran with the Bulls in Pamplona, and still plenty to see.'],
+ ['Volunteering','','Former Mentor & President of Fundraising for Minds Matter SF','http://www.mindsmattersf.org/','Minds Matter SF ↗'],
+ ['Motorcycles','','Working on anything with an engine'],
+ ['Sailing','','ASA 101, 103, 104 Certified']
 ]
 const stories={
- companies:[0,'Where I’ve worked','Each sticker on the tool board is a company from my career, from home security to autonomous tractors.',career],
- truck:[0,'Rivian R1T','The model pickup on the bench stands for my time at Rivian.',[career[1]]],
- tractor:[0,'John Deere 5130ML','The model tractor stands for the autonomous tractors I work on at Bear Flag Robotics.',[career[0]]],
- diploma:[0,'Arizona State University','I earned my master’s in computer science at Arizona State University in 2022 while working in connected vehicles and service software.',career],
- maryland:[0,'University of Maryland','I earned my bachelor’s in sociology at the University of Maryland in 2011. My product work has since taken me from home security to autonomous tractors.',career],
- scope:[1,'Oscilloscope','An oscilloscope plots an electrical signal over time. The traces on this screen are a nod to my interest in making hardware data visible.',[
- ['Apartment solar','10 kWh battery · ESP32','I built a hybrid solar setup for my apartment. An ESP32 reads the battery cells over the CAN bus and displays the readings on a dashboard.']]],
- board:[1,'Circuit board','This board represents two projects I built with the ESP32 microcontroller.',[
- ['Temperature display','Indoor and outdoor readings','I used the board’s built-in LCD to show the temperature inside and outside.','https://github.com/AudiA420T/Weather-ESP32-T-Display-S3'],
- ['Door buzzer','Remote entry with Blynk','When someone buzzes my apartment, the ESP32 sends a notification. I can let the visitor in from my phone.','https://github.com/AudiA420T/ESP32-Doorbell-Buzzer']]],
- solder:[1,'Soldering station','The soldering iron and spool are a nod to the wiring harnesses I made for Audi owners. What started with an engine swap turned into an eight-year business.',[
- ['Audi B6 2.7T','Engine swap','I completed the swap and documented the process so other builders could follow it.'],
- ['Audi B6 A4','464 horsepower at the wheels','My A4 ran a 12.1-second quarter mile.'],
- ['Audi B8 S4','Transmission repair','I brought an S4 back to life with new clutches and a replacement mechatronic unit.']]],
- seat:[2,'Child car seats','The harnesses and padded seats tucked into the tire rack represent family life. Away from the garage, I love to travel and get out on the water.',[
- ['Travel','Beyond the garage','I’ve visited Egypt, Jordan, Machu Picchu, and Chichén Itzá, and run with the bulls in Pamplona.'],
- ['Sailing','ASA 101, 103 and 104','I’ve earned three American Sailing certifications.']]],
- rocker:[2,'Baby bouncers','The two bouncers below the car seats are the smallest seats in this workshop. They represent family life, one part of my world outside work.',[
- ['Volunteering','Minds Matter San Francisco','I’m a former mentor and served as president of fundraising for Minds Matter SF.'],
- ['Motorcycles','In the garage','Cars aren’t my only mechanical hobby. I enjoy working on motorcycles and just about anything with an engine.']]]
+ companies:[0,'Experience','',experience],
+ truck:[0,'Experience','',experience],
+ tractor:[0,'Experience','',experience],
+ diploma:[0,'Experience','',experience],
+ maryland:[0,'Experience','',experience],
+ scope:[1,'Projects','',[...audiProjects,...espProjects,
+  ['Apartment solar','10 kWh battery · ESP32','I built a hybrid solar setup for my apartment. An ESP32 reads the battery cells over the CAN bus and displays the readings on a dashboard.']]],
+ board:[1,'Projects','',[...espProjects,...audiProjects]],
+ solder:[1,'Projects','',[...audiProjects,...espProjects]],
+ seat:[2,'Hobbies','',hobbies],
+ rocker:[2,'Hobbies','',hobbies]
 }
 const hint=$('#hint'),detail=$('#detail'),canvas=r.domElement,ray=new T.Raycaster()
 left.updateWorldMatrix(true,true)
@@ -875,15 +897,18 @@ function openItem(key){
  const [index,title,text]=stories[key]
  $('#category').textContent=topics[index].textContent
  $('#itemName').textContent=title
- $('#itemStory').textContent=text
+ $('#itemStory').textContent=text;$('#itemStory').hidden=!text
  const list=$('#itemList')
  list.replaceChildren()
- for(const [name,sub,body,link] of stories[key][3]){
+ for(const [name,sub,body,link,linkText] of stories[key][3]){
   const row=document.createElement('article')
-  for(const [tag,value] of [['strong',name],['small',sub],['p',body]]){
-   const el=document.createElement(tag);el.textContent=value;row.append(el)
-  }
-  if(link){let a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='View on GitHub ↗';row.append(a)}
+  if(!sub&&!body){const h=document.createElement('h3');h.textContent=name;row.className='heading';row.append(h);list.append(row);continue}
+  const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;row.append(el);return el}
+  add('strong',name)
+  if(sub)add('small',sub)
+  if(Array.isArray(body)){const ul=document.createElement('ul');for(const point of body){const li=document.createElement('li');li.textContent=point;ul.append(li)};row.append(ul)}
+  else add('p',body)
+  if(link){let a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=linkText||'View on GitHub ↗';row.append(a)}
   list.append(row)
  }
  detail.showModal();detail.scrollTop=0;list.scrollTop=0
@@ -910,7 +935,16 @@ canvas.addEventListener('pointerup',e=>{
  const start=press;press=null
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
- if(start.key.startsWith('locker')){const l=lockers[+start.key.slice(6)];l.target=l.target?0:1;dirty=true;hoverPoint=e}
+ if(start.key.startsWith('locker')){
+  // opening a locker flies the camera in to face it; closing it returns to the shop view, like closing a details panel
+  const l=lockers[+start.key.slice(6)];l.target=l.target?0:1;dirty=true;hoverPoint=e
+  if(l.target){
+   for(const o of lockers)if(o!==l)o.target=0
+   const at=l.g.localToWorld(V(l.tall?.2*Math.sign(l.swing):0,l.tall?.3:-.02,0)),out=l.g.localToWorld(V(0,0,1)).sub(l.g.localToWorld(V(0,0,0))).normalize()
+   const eye=at.clone().addScaledVector(out,l.tall?2.15:1.75);eye.y+=l.tall?.2:.12 // the tall lockers have the car close behind the camera
+   select(view,false,{pose:[eye.x,eye.y,eye.z,at.x,at.y,at.z]})
+  }else select(0)
+ }
  else if(start.key==='cabin')select(5)
  else select(6+stories[start.key][0],false,null,start.key)
 })
@@ -925,7 +959,7 @@ canvas.addEventListener('keydown',e=>{
 let view=0,move,dirty=true,buttons=[...document.querySelectorAll('nav button')]
 controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;controls.enableDamping=true;controls.dampingFactor=.12;controls.autoRotateSpeed=.8
 function spin(v){controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
-function select(i,instant=false,focus=null,openKey=null){leave();readyItem=null;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
+function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
 let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):Math.max(1,(i?1.39:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
