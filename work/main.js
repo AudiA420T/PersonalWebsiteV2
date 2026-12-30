@@ -216,6 +216,28 @@ for(let j=0;j<2;j++){
  box(right,steel,x+.216,1.092,.8,.045,.268,.086,.012)
  pool(right,x,.609,1.48,2.08)
 }
+// a combination wrench hanging on a peg: ring end at the top, open jaw at the bottom
+function wrench(p,x,top,len,k){
+ const chrome=silver,deep={depth:.007,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0015,bevelSegments:2,curveSegments:20}
+ const R=.021*k,r=R*.6,J=.024*k,gap=J*.5,z=.3
+ const put=(shape,y,turn=0)=>{let o=mesh(p,new T.ExtrudeGeometry(shape,deep),chrome,x,y,z);o.rotation.z=turn;return o}
+ // ring end with a twelve-point hole
+ const ringEnd=new T.Shape().absarc(0,0,R,0,pi*2),hole=new T.Path()
+ for(let n=0;n<24;n++){let a=n/24*pi*2,q=n%2?r:r*.86;hole[n?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}
+ hole.closePath();ringEnd.holes.push(hole);put(ringEnd,top)
+ // shaft, slightly waisted, with a recessed panel line
+ const w=.0075*k,shaft=new T.Shape()
+ shaft.moveTo(-w,-R*.9);shaft.lineTo(w,-R*.9);shaft.lineTo(w*.82,-len/2);shaft.lineTo(w,-len+J*.8);shaft.lineTo(-w,-len+J*.8);shaft.lineTo(-w*.82,-len/2);shaft.closePath()
+ put(shaft,top)
+ box(p,steel,x,top-len/2,z+.0088,w*.7,len*.5,.0012)
+ // open end: a head with a parallel-sided jaw, set at the usual 15 degrees
+ const jaw=new T.Shape(),a0=Math.asin(gap/J)
+ jaw.absarc(0,0,J,-pi/2+a0,pi*1.5-a0,false)
+ jaw.lineTo(-gap,J*.12);jaw.lineTo(gap,J*.12);jaw.closePath()
+ put(jaw,top-len,pi/12)
+ // peg through the ring
+ cyl(p,dark,x,top,z+.006,r*.5,.03,'z',12)
+}
 function bench(p,x,n){
 let w=n*.777
 pool(p,x,.771,w*1.5,1.72)
@@ -229,9 +251,7 @@ if(i>=2){let k=i==2?.5:1,c=u+(1-k)*.3815 // the cabinet nearest the diplomas is 
 box(p,dark,c,2.195,.465,.763*k,.46,.50,.023)
 box(p,steel,c,2.025,.73,.58*k,.026,.021)}
 for(let j=0;j<5;j++){box(p,red,u,.214+j*.177,.966,.746,.161,.036,.009);box(p,black,u,.264+j*.177,.994,.67,.035,.026)}
-if(i>=2)for(let j=0;j<6;j++){let v=u-.29+.107*j,y=1.74-j*.019 // no wrenches under the diplomas: stickers go there
-box(p,steel,v,y,.32,.022,.168+j*.034,.031);ring(p,silver,v,1.844,.323,.031,.009)}
-if(i<2)for(let j=0;j<3;j++){cyl(p,j==1?red:steel,u+.089*j,1.237,.628,.037,.25);cyl(p,black,u+.089*j,1.375,.628,.024,.033)}
+if(i>=2)for(let j=0;j<6;j++)wrench(p,u-.29+.107*j,1.85,.2+j*.034,.78+j*.075) // none under the diplomas: stickers go there
 }
 const taskLight=p.localToWorld(V(x,1.779,.63));light(scene,taskLight.x,taskLight.y,taskLight.z,0xffdab4,1.25,1.8)
 }
@@ -277,16 +297,93 @@ for(let i=0;i<2;i++){
  for(let r of [67,57,49,40]){a.fillStyle=r%2&&r!=57?'#c79837':'#946422';a.beginPath();a.arc(480,539,r,0,pi*2);a.fill()}
  })
 }
+// desk models on the bench under the stickers, built at real size in metres and scaled down
+{
+ const pane=mat(0x0a1118,.3,.12),lampWhite=flat(0xf4fbff),lampRed=flat(0xff2a3a),rubberBlack=mat(0x0d0e11,0,.85)
+ const wheel=(g,m,x,y,z,rad,wide,hub)=>{cyl(g,rubberBlack,x,y,z,rad,wide,'z',28);cyl(g,m,x,y,z,rad*hub,wide+.04,'z',20);cyl(g,rubberBlack,x,y,z,rad*.16,wide+.07,'z',10)}
+ // Rivian R1T pickup in Rivian Blue, 1:15. Side profiles are drawn in x (length) and y (height), then extruded across the width.
+ const truck=place(left,-3.44,1.111,.68,-.55);truck.scale.setScalar(1/15)
+ const rivianBlue=mat(0x4a82bd,.45,.28),alloyGrey=mat(0x8a9097,.7,.35)
+ const slab=(g,m,shape,width,z=0,bevel=.05)=>{const geo=new T.ExtrudeGeometry(shape,{depth:width-bevel*2,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelOffset:-bevel,bevelSegments:3,curveSegments:16});geo.translate(0,0,-(width-bevel*2)/2);return mesh(g,geo,m,0,0,z)}
+ const poly=pts=>{const sh=new T.Shape();pts.forEach(([x,y],n)=>sh[n?'lineTo':'moveTo'](x,y));sh.closePath();return sh}
+ const axles=[1.88,-1.57]
+ // body: long hood, level shoulder line under the cab, then a step down into the open bed
+ const body=new T.Shape()
+ body.moveTo(2.66,.44);body.lineTo(2.72,.66);body.lineTo(2.71,1.0);body.quadraticCurveTo(2.7,1.13,2.5,1.16)
+ body.lineTo(1.15,1.25);body.lineTo(-1.0,1.27);body.lineTo(-1.0,1.0);body.lineTo(-2.73,1.0);body.lineTo(-2.71,.5);body.lineTo(-2.6,.44)
+ for(const x of [-1.57,1.88]){body.lineTo(x-.53,.44);body.absarc(x,.43,.53,pi,0,true)}
+ body.closePath()
+ slab(truck,rivianBlue,body,1.98,0,.07)
+ box(truck,black,.15,.5,0,2.36,.17,2.0)
+ // black arch flares
+ for(const x of axles){const arch=new T.Shape();arch.absarc(x,.43,.61,pi,0,true);arch.absarc(x,.43,.53,0,pi,false);arch.closePath();slab(truck,black,arch,2.03,0,.01)}
+ // cab over the middle of the truck: raked windshield, flat roof, upright back with a thick rear pillar
+ slab(truck,pane,poly([[1.12,1.25],[.5,1.84],[-.92,1.86],[-1.0,1.7],[-1.0,1.25]]),1.7,0,.03)
+ slab(truck,rivianBlue,poly([[.6,1.83],[.48,1.9],[-.95,1.92],[-1.02,1.84]]),1.78,0,.03)
+ for(const z of [-.86,.86]){
+  slab(truck,rivianBlue,poly([[1.22,1.25],[1.08,1.25],[.47,1.86],[.6,1.86]]),.06,z,.012)
+  slab(truck,rivianBlue,poly([[-.6,1.89],[-1.02,1.89],[-1.03,1.25],[-.72,1.25]]),.06,z,.012)
+  box(truck,black,.03,1.55,z,.08,.6,.05)
+  box(truck,black,1.1,1.34,z*1.2,.1,.1,.16,.03)
+  // bed side walls
+  slab(truck,rivianBlue,poly([[-1.0,.95],[-1.0,1.27],[-2.73,1.27],[-2.73,.95]]),.1,z*1.093,.02)
+ }
+ box(truck,rivianBlue,-2.685,1.12,0,.09,.31,1.86,.02)
+ box(truck,black,-1.85,1.005,0,1.62,.02,1.78)
+ // front: full-width light bar, upright oval lamps, lower grille. Rear: full-width tail light
+ box(truck,lampWhite,2.722,1.03,0,.03,.035,1.3)
+ for(const z of [-.7,.7]){
+  // upright oval lamp with a black rim: two discs and a bar between them
+  for(const [m,r,x] of [[black,.1,2.722],[lampWhite,.07,2.74]]){
+   for(const y of [.94,1.1])cyl(truck,m,x,y,z,r,.03,'x',20)
+   box(truck,m,x,1.02,z,.03,.16,r*2)
+  }
+ }
+ box(truck,black,2.715,.68,0,.03,.26,1.5)
+ box(truck,lampRed,-2.735,1.2,0,.03,.06,1.8)
+ for(const x of axles)for(const z of [-.9,.9])wheel(truck,alloyGrey,x,.43,z,.43,.3,.6)
+ // John Deere 5130ML low-profile tractor, 1:13.5
+ const tractor=place(left,-2.93,1.111,.64,-.38);tractor.scale.setScalar(1/13.5)
+ const deere=mat(0x2f7d32,.2,.4),yellow=mat(0xf7d417,.15,.45)
+ box(tractor,black,.25,.78,0,3.3,.4,.6,.05)
+ box(tractor,deere,1.15,1.28,0,1.75,.6,.8,.12)
+ for(const z of [-.405,.405])box(tractor,yellow,1.15,1.2,z,1.6,.06,.012)
+ box(tractor,black,2.03,1.26,0,.03,.44,.6)
+ for(const z of [-.2,.2])box(tractor,lampWhite,2.05,1.47,z,.03,.09,.16)
+ cyl(tractor,black,.75,1.95,.3,.045,.8,'y',12)
+ box(tractor,pane,-.75,1.75,0,1.25,.85,1.1,.08)
+ for(const x of [-1.36,-.14])for(const z of [-.53,.53])box(tractor,black,x,1.75,z,.07,.9,.07)
+ box(tractor,deere,-.75,2.22,0,1.5,.1,1.3,.04)
+ box(tractor,deere,-.75,1.3,0,1.3,.12,1.1)
+ for(const z of [-.86,.86])box(tractor,deere,-1.0,1.52,z,1.25,.08,.5,.03)
+ for(const z of [-.86,.86])wheel(tractor,yellow,-1.0,.75,z,.75,.46,.55)
+ for(const z of [-.78,.78])wheel(tractor,yellow,1.6,.48,z,.48,.3,.5)
+ box(tractor,black,1.6,.5,0,.14,.14,1.5)
+ box(tractor,black,-1.75,.75,0,.3,.14,.9)
+}
 // company stickers on the tool board under the diplomas, at loose angles
-const stickerArt=[[logoBearFlag,-3.73,1.715,-.17,.30],[logoRivian,-3.35,1.745,.13,.27],[logoZipcar,-2.96,1.70,-.09,.27],[logoAvis,-3.50,1.425,.08,.42],[logoSkully,-3.03,1.405,-.21,.35],[logoAdt,-2.63,1.50,.22,.26]]
+// [image, x, y, tilt, width, remove the image's own white background]
+const stickerArt=[[logoBearFlag,-3.70,1.70,-.17,.21,1],[logoRivian,-3.36,1.75,.13,.19],[logoZipcar,-3.02,1.69,-.09,.19],[logoAvis,-3.50,1.45,.08,.31,1],[logoSkully,-3.08,1.42,-.21,.24],[logoAdt,-2.72,1.52,.22,.18]]
 for(let k=0;k<stickerArt.length;k++){
- const [src,x,y,tilt,width]=stickerArt[k],img=new Image()
+ const [src,x,y,tilt,width,cutWhite]=stickerArt[k],img=new Image()
  img.src=src;await img.decode()
- const pad=20,W=img.width+pad*2,H=img.height+pad*2
+ const W=img.width,H=img.height
  const art=tex(W,H,a=>{
-  a.fillStyle='#fdfdfb';a.beginPath();a.roundRect(1,1,W-2,H-2,30);a.fill()
-  a.strokeStyle='#0003';a.lineWidth=2;a.stroke()
-  a.save();a.beginPath();a.roundRect(pad,pad,img.width,img.height,14);a.clip();a.drawImage(img,pad,pad);a.restore()
+  a.beginPath();a.roundRect(0,0,W,H,cutWhite?0:12);a.clip();a.drawImage(img,0,0)
+  if(!cutWhite)return
+  // treat the picture as ink over white paper and remove the paper
+  const data=a.getImageData(0,0,W,H),d=data.data
+  for(let p=0;p<d.length;p+=4){
+   const ink=1-Math.min(d[p],d[p+1],d[p+2])/255
+   if(ink<.04){d[p+3]=0;continue}
+   for(let c=0;c<3;c++)d[p+c]=Math.max(0,Math.min(255,255-(255-d[p+c])/ink))
+   // brighten the ink for a dark wall: greys and navy turn white, colours go to full strength
+   const hi=Math.max(d[p],d[p+1],d[p+2]),lo=Math.min(d[p],d[p+1],d[p+2])
+   if(hi-lo<70){d[p]=d[p+1]=d[p+2]=245}
+   else for(let c=0;c<3;c++)d[p+c]=Math.min(255,d[p+c]*255/hi+40)
+   d[p+3]=Math.round(ink*255)
+  }
+  a.putImageData(data,0,0)
  })
  const s=mesh(left,new T.PlaneGeometry(width,width*H/W),flat(0xffffff,{map:art,transparent:true}),x,y,.2965+k*.0012)
  s.rotation.z=tilt
@@ -377,7 +474,7 @@ p.traverse(o=>{if(!o.isMesh||o.material.transparent)return;let a=sets.get(o.mate
 for(let [m,a] of sets){if(a.length<2)continue;let parts=a.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute("uv");g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.removeFromParent();return g});mesh(p,mergeGeometries(parts),m)}}
 car.remove(lamp);[car,lamp,bay,left,back,right,front].forEach(batch);car.add(lamp);left.add(exhibits)
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
-views.push([-.45,2.2,3.33,-3.47,2.05,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
+views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
 topics.forEach((b,j)=>b.onclick=()=>select(j+6))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}
