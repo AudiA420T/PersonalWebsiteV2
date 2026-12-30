@@ -262,8 +262,8 @@ box(right,red,x,1.324,.59,.81,.044,.795);pool(right,x,.656,1.93,2)}
 for(let x of [1.14,2.94]){
 for(let u of [-.837,.837])for(let z of [.285,1])box(left,steel,x+u,1.406,z,.056,2.812,.056)
 for(let y of [.133,1.028,1.933,2.799])box(left,dark,x,y,.65,1.755,.076,.816)
-for(let j=0;j<3;j++)for(let i=-2;i<=2;i++){
-if(x<2&&j<2)continue;let y=.544+j*.89,u=x+i*.308
+for(let i=0;i<4;i++){ // four tires on the top row only: the lower bays hold seats (left rack) and parts and wash gear (right rack)
+let y=2.324,u=x+(i-1.5)*.4
 cyl(left,tyre,u,y,.648,.366,.279,'x')
 for(let k of [-1,1])ring(left,black,u+k*.068,y,.648,.366,.006,'x')}
 pool(left,x,.75,2.824,2.26)}
@@ -418,6 +418,65 @@ line(desk,black,[grip,[.846,.181,.19],[.85,.052,-.072],[.72,.074,-.19]],.012,tru
 box(desk,black,.51,.036,.166,.269,.038,.15)
 for(let j=0;j<6;j++){let q=ring(desk,steel,.435+j*.014,.119+j*.0075,.16,.047,.004,'x');q.rotation.z=.49}
 cyl(desk,silver,-.682,.078,.184,.081,.123);for(let y of [.024,.143])cyl(desk,blue,-.682,y,.184,.092,.017)
+// right-hand rack, middle bay: aftermarket parts
+{
+ const stainless=mat(0xd6dade,.92,.16),alu=mat(0xb4bbc2,.78,.36),core=mat(0x2a2f36,.6,.5)
+ const parts=place(left,2.94,1.066,.65)
+ // two downpipes: mandrel-bent stainless tube, high-flow cat, flanges at both ends
+ for(const [x,z,turn] of [[-.47,.2,.08],[-.43,-.12,-.1]]){
+  const d=place(parts,x,0,z,turn)
+  line(d,stainless,[[-.3,.05,0],[-.12,.05,0],[.0,.05,-.03],[.1,.07,-.1],[.2,.12,-.13],[.3,.14,-.13]],.04,true)
+  cyl(d,stainless,-.19,.05,0,.058,.15,'x',28)
+  for(const k of [-1,1])mesh(d,new T.CylinderGeometry(.04,.058,.03,28),stainless,-.19+k*.09,.05,0).rotation.z=k*pi/2
+  cyl(d,alu,-.305,.05,0,.064,.012,'x',6);cyl(d,alu,.3,.14,-.13,.06,.012,'x',28)
+  cyl(d,black,-.02,.094,-.012,.011,.03,'y',10)
+ }
+ // two side-mount intercoolers: bar-and-plate core between cast end tanks
+ for(const [x,z,turn,lean] of [[.12,.02,.25,-.16],[.2,.25,-.1,-1.47]]){
+  const ic=place(parts,x,lean<-1?.045:.125,z,turn);ic.rotation.x=lean
+  box(ic,alu,0,0,0,.25,.22,.07)
+  for(const f of [-1,1]){
+   box(ic,core,0,0,f*.036,.235,.2,.002)
+   for(let n=0;n<9;n++)box(ic,alu,0,-.088+n*.022,f*.0375,.235,.005,.002)
+   box(ic,alu,f*.15,0,0,.06,.24,.08,.02)
+   cyl(ic,alu,f*.15,.07,.06,.03,.07,'z',20);cyl(ic,black,f*.15,.07,.096,.024,.004,'z',20)
+  }
+ }
+ // ECU: finned alloy case with a multi-pin connector
+ const ecu=place(parts,.6,0,.1,-.2)
+ box(ecu,alu,0,.032,0,.26,.064,.2,.008)
+ for(let n=0;n<8;n++)box(ecu,alu,-.098+n*.028,.07,-.01,.008,.014,.15)
+ box(ecu,black,0,.032,.108,.18,.04,.03,.006)
+ for(let n=0;n<10;n++)for(let r=0;r<2;r++)box(ecu,gold,-.068+n*.015,.024+r*.016,.124,.006,.006,.004)
+ for(const k of sg)for(const q of sg)cyl(ecu,steel,k*.118,.066,q*.088,.008,.006,'y',8)
+ box(ecu,white,0,.065,.078,.11,.003,.03)
+}
+// right-hand rack, bottom bay: car washing gear
+{
+ const yellow=mat(0xf0c419,.1,.5),lime=mat(0x9bd13a,0,.95),orange=mat(0xf08a24,0,.95),sky=mat(0x4aa3e6,0,.95),greyCloth=mat(0x9aa1a9,0,.95)
+ const wash=place(left,2.94,.171,.65)
+ // two buckets with wire handles
+ for(const [x,z,m] of [[-.6,.08,red],[-.26,-.02,blue]]){
+  mesh(wash,new T.CylinderGeometry(.15,.118,.28,32),m,x,.14,z)
+  cyl(wash,black,x,.281,z,.14,.003,'y',32);ring(wash,m,x,.28,z,.15,.008,'y')
+  line(wash,steel,[[x-.15,.26,z],[x-.13,.15,z+.09],[x,.1,z+.13],[x+.13,.15,z+.09],[x+.15,.26,z]],.005,true)
+ }
+ // pressure washer: upright body on two wheels, hose coil, spray lance
+ const pw=place(wash,.13,0,-.05,-.15)
+ box(pw,yellow,0,.26,0,.24,.38,.2,.04);box(pw,black,0,.1,.01,.26,.14,.22,.02);box(pw,black,0,.3,.103,.14,.12,.006)
+ for(const k of sg){cyl(pw,rubber,k*.14,.07,-.07,.07,.04,'x',20);cyl(pw,yellow,k*.162,.07,-.07,.03,.004,'x',12)}
+ line(pw,black,[[-.1,.44,-.08],[-.1,.6,-.1],[.1,.6,-.1],[.1,.44,-.08]],.012,true)
+ for(let n=0;n<5;n++)ring(pw,rubber,.13+n*.009,.3,0,.075,.011,'x')
+ cyl(pw,black,0,.12,.125,.018,.03,'z',12)
+ rod(pw,black,[.26,.02,.02],[.3,.5,-.08],.012);rod(pw,steel,[.3,.5,-.08],[.31,.62,-.1],.007);rod(pw,black,[.262,.04,.016],[.275,.2,-.016],.022)
+ // wash mitts and folded microfiber towels
+ for(const [x,z,turn,m] of [[.47,.24,.3,lime],[.62,.2,-.2,sky],[.52,.07,1.2,orange]]){
+  const mitt=place(wash,x,0,z,turn);box(mitt,m,0,.028,0,.13,.056,.19,.026);box(mitt,black,0,.028,-.1,.1,.04,.03,.012)
+ }
+ const cloths=[yellow,sky,greyCloth,orange,lime,greyCloth]
+ for(let n=0;n<6;n++)box(wash,cloths[n],.66+(n%2)*.006,.013+n*.025,-.17,.2,.024,.16,.009).rotation.y=(n%3-1)*.05
+ for(let n=0;n<3;n++)box(wash,cloths[n+2],.43,.013+n*.025,-.2,.18,.024,.14,.009).rotation.y=.2+n*.06
+}
 for(let j=0;j<2;j++){
  const g=place(exhibits,.756+j*.765,1.074,.657,j?.135:-.135),fabric=j?clay:teal
  g.userData.item='seat'
