@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fafafa;background:radial-gradient(ellipse at 48% 44%,#243143,#0d131e 59%,#06090f);font:14px Arial,sans-serif;user-select:none}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}header,footer,nav,aside{position:fixed;z-index:2;display:flex;align-items:center}header,footer{text-shadow:0 1px 6px #000,0 1px 14px #000}header{left:3vw;top:4vh;display:block;pointer-events:none}b{font-size:11px;letter-spacing:2.7px;text-transform:uppercase;color:#acb9c9}i{display:inline-block;width:22px;height:9px;background:#ff3043;transform:skew(-24deg);margin-right:12px}h1{font-size:clamp(26px,3.1vw,55px);letter-spacing:-.06em;margin:9px 0 5px}small{font-size:13px;color:#acb9c9}aside{right:3vw;top:4vh;gap:7px}button,nav{border:1px solid #ffffff20;background:#111822d9;color:#dde5f0;border-radius:10px;backdrop-filter:blur(14px)}button{display:grid;place-items:center;cursor:pointer;font:bold 12px Arial;height:41px;padding:0 11px}button:hover{background:#324057}button[aria-pressed=true]{color:#fff;background:#364458}svg{fill:none;stroke:currentColor;stroke-width:1.6;width:19px;height:19px;stroke-linecap:round;stroke-linejoin:round}nav{bottom:4vh;left:50%;transform:translateX(-50%);padding:4px;gap:3px}nav button{background:transparent;border:0;height:34px;border-radius:6px;padding:0 17px}nav button[aria-pressed=true]{color:#101722;background:#edf2f7}footer{bottom:calc(4vh + 14px);left:3vw;color:#dae1eb;font-size:12px;gap:8px}#error{position:fixed;top:48%;text-align:center;width:100%}@media(max-width:1280px){footer{bottom:1vh;left:50%;transform:translateX(-50%);white-space:nowrap}nav{bottom:5vh}}@media(max-width:640px){aside{top:16vh;left:3vw}nav button{padding:0 6px;font-size:11px}footer{font-size:10px}}
 </style>
 <header><button id=home title="Back to the shop view" aria-label="Clint's Shop: back to the shop view"><i></i><h1>Clint's Shop</h1></button><small>Audi RS6 &nbsp; / &nbsp; 2024 Avant GT &nbsp; / &nbsp; Nogaro Blue</small></header>
-<style>#home{all:unset;display:flex;align-items:center;gap:14px;cursor:pointer;pointer-events:auto;border-radius:8px}#home i{width:34px;height:14px;margin:0;flex:none}#home h1{margin:0 0 6px;font-size:clamp(30px,3.6vw,60px)}#home:hover h1{color:#fff;text-shadow:0 0 18px #ff304380,0 1px 6px #000}#home:focus-visible{outline:2px solid #fff;outline-offset:6px}</style>
+<style>#home{all:unset;display:flex;align-items:center;gap:14px;cursor:pointer;pointer-events:auto;border-radius:8px}#home i{height:clamp(24px,2.7vw,45px);width:clamp(10px,1.1vw,18px);margin:0 4px 0 6px;flex:none;transform:skew(-16deg)}#home h1{margin:0 0 6px;font-size:clamp(30px,3.6vw,60px)}#home:hover h1{color:#fff;text-shadow:0 0 18px #ff304380,0 1px 6px #000}#home:focus-visible{outline:2px solid #fff;outline-offset:6px}</style>
 <aside>
 <button id=lights title="Running lights" aria-label="Running lights" aria-pressed=true><svg viewBox="0 0 24 24"><path d="M11 5Q25 6 21 15Q19 19 11 19Q8 12 11 5M2 7H7M2 12H6M2 17H7"/></svg></button>
 <button id=spin title="Auto rotate" aria-label="Auto rotate" aria-pressed=false><svg viewBox="0 0 24 24"><path d="M8 17C-3 15 0 7 12 7S27 15 15 17M17 13L14 17L18 20"/></svg></button>
@@ -83,7 +83,7 @@ const pump=(()=>{
 @media(max-width:960px){#topics{top:105px}#topics button{padding:0 9px;font-size:11px}#topics{max-width:99vw}aside{left:auto;top:4vh}.credits{top:auto;bottom:11vh;right:2vw;left:auto;font-size:9px}header small{font-size:11px}}
 @media(max-width:600px){aside{top:12px;gap:2px}aside button{width:32px;height:32px;padding:4px}header{top:12px}#topics{top:93px}#topics button{font-size:10px;padding:0 6px}#topics{width:max-content}}
 </style>
-<section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Hobbies</button><button>Personal life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
+<section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Hobbies</button><button>Personal Life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
 <div id=links hidden><strong>Clinton Masterson</strong><a href="mailto:clinton.masterson@gmail.com">clinton.masterson@gmail.com</a><a href="https://www.linkedin.com/in/clinton-masterson-94196531/" target=_blank rel=noopener>LinkedIn</a><a href="https://github.com/AudiA420T" target=_blank rel=noopener>GitHub</a></div></section>
 <style>
 #hint{position:fixed;z-index:9;pointer-events:none;padding:11px 14px;border-radius:10px;border:1px solid #ffffff38;background:#0b121df7;box-shadow:0 6px 22px #0006;font-size:14px;font-weight:700}
@@ -120,4 +120,10 @@ const pump=(()=>{
 #itemList h3{margin:0;font-size:19px;letter-spacing:-.02em}
 #itemList{max-height:52dvh}
 #itemList a{display:inline-block;color:#e5efff;margin-top:10px;text-underline-offset:3px}
+</style>
+<style>
+#posterLinks a,#posterLinks button{position:fixed;z-index:2}
+#posterLinks a{border-radius:6px;cursor:pointer;transition:background .15s}
+#posterLinks a:hover,#posterLinks a:focus-visible{background:#b9203015;box-shadow:inset 3px 0 #c42231;outline:none}
+#posterLinks button{left:50%;transform:translateX(-50%);padding:0 19px}
 </style>

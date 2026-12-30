@@ -1,3 +1,6 @@
+import emailIcon from './contacts/mail1.png'
+import linkedinIcon from './contacts/linkedin.png'
+import githubIcon from './contacts/github.png'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import bytes from './opt.glb'
@@ -37,8 +40,8 @@ function panel(p,m,pts){let c=[0,1,2].map(i=>pts.reduce((v,q)=>v+q[i],0)/pts.len
 function tex(w,h,draw){let a=document.createElement('canvas');a.width=w;a.height=h;draw(a.getContext('2d'),w,h);let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 function label(p,str,x,y,z,w,h,c='#fff',bg='',rot=0){let t=tex(1024,256,(a,W,H)=>{if(bg){a.fillStyle=bg;a.fillRect(0,0,W,H)}a.fillStyle=c;a.font='italic 900 192px Arial';a.textAlign='center';a.textBaseline='middle';a.fillText(str,W/2,H*.55,W*.96)});let o=mesh(p,new T.PlaneGeometry(w,h),flat(0xffffff,{map:t,transparent:true}),x,y,z);o.rotation.y=rot;return o}
 const fall=tex(128,128,a=>{let g=a.createRadialGradient(64,64,0,64,64,64);for(let [t,v] of [[0,1],[.36,.56],[.76,.1],[1,0]])g.addColorStop(t,'rgba(255,255,255,'+v+')');a.fillStyle=g;a.fillRect(0,0,128,128)})
-function pool(p,x,z,w,d,c=0,opacity=.92,y=.009){let o=mesh(p,new T.PlaneGeometry(w,d),flat(c,{map:fall,transparent:true,opacity,depthWrite:false,blending:c?T.AdditiveBlending:T.NormalBlending}),x,y,z);o.rotation.x=-pi/2;return o}
-function glow(p,x,y,z,w,h,c=0x9ddaff,opacity=.52){let o=new T.Sprite(new T.SpriteMaterial({map:fall,color:c,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));o.position.set(x,y,z);o.scale.set(w,h,1);p.add(o)}
+function pool(p,x,z,w,d,c=0,opacity=.92,y=.009){let o=mesh(p,new T.PlaneGeometry(w,d),flat(c,{map:fall,transparent:true,opacity,depthWrite:false,blending:c?T.AdditiveBlending:T.NormalBlending}),x,y,z);o.rotation.x=-pi/2;o.raycast=()=>{};return o}
+function glow(p,x,y,z,w,h,c=0x9ddaff,opacity=.52){let o=new T.Sprite(new T.SpriteMaterial({map:fall,color:c,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));o.position.set(x,y,z);o.scale.set(w,h,1);o.raycast=()=>{};p.add(o)}
 let studio=new T.Scene;studio.background=new T.Color(.16,.19,.24)
 for(let [x,y,z,w,h,d,f] of [[0,6,1,11,.1,3,5],[-6,3,0,.1,.75,15,9],[6,2,0,.1,.55,13,7],[0,2,7,10,1,.1,4],[0,4,-7,10,3,.1,5],[0,-4,0,20,.1,20,.025],[0,6,-3,9,.1,.45,8]])box(studio,flat(new T.Color(f*.88,f*.94,f)),x,y,z,w,h,d)
 scene.environment=new T.PMREMGenerator(r).fromScene(studio,.025).texture
@@ -104,7 +107,7 @@ model.traverse(o=>{
    o.material=light;lit.push(light)
  }
 })
-car.add(model)
+car.add(model);car.userData.bodyRoot=model
 dirty=true
 }
 for(let s of sg){
@@ -371,6 +374,19 @@ for(let i=0;i<2;i++){
 // Openable storage. Click a door and it swings open (an easter egg).
 // The three cabinets above the bench hold electronics gear; the two tall lockers by the exit hold work clothes, a backpack and a photo.
 const lockers=[]
+// A local solid follows its parent through every door rotation. It has no
+// renderable geometry, so it cannot affect reflections or the hover highlight.
+function lockerHitArea(group,center,size){
+ const volume=new T.Box3().setFromCenterAndSize(center,size)
+ const inverse=new T.Matrix4(),local=new T.Ray(),point=V()
+ group.raycast=function(caster,hits){
+  local.copy(caster.ray).applyMatrix4(inverse.copy(this.matrixWorld).invert())
+  if(!local.intersectBox(volume,point))return
+  point.applyMatrix4(this.matrixWorld)
+  const distance=point.distanceTo(caster.ray.origin)
+  if(distance>=caster.near&&distance<=caster.far)hits.push({object:this,distance,point:point.clone()})
+ }
+}
 {
  const shellMat=mat(0x171a20,.45),liner=mat(0x4a525d,.2,.75),navy=mat(0x2c4f86,0,.9),navyDark=mat(0x1d3559,0,.9),canvas=mat(0x6b7a45,0,.9),canvasDark=mat(0x4c5830,0,.9),tan=mat(0x9a6a3c,.05,.8),hardHat=mat(0xf2c21a,.1,.5),tape=flat(0xe9dfa8),meter=mat(0xf0b400,.05,.6),drawer=mat(0xc8d3dc,.1,.5),board=mat(0xf3efe2,0,.8)
  const photo=new Image();photo.src=lockerPhoto;await photo.decode()
@@ -387,6 +403,8 @@ const lockers=[]
   box(hinge,liner,side*(-w/2+.004),0,-.0005,w-.04,h-.04,.002)
   if(tall){box(hinge,steel,side*(-w+.09),-.05,.03,.045,.268,.03,.012);for(let v=0;v<5;v++)box(hinge,black,side*(-w/2+.004),.71+v*.057,.0165,.435,.029,.003)}
   else{box(hinge,steel,-w+.05,0,.021,.014,.12,.012,.004);for(let v=0;v<3;v++)box(hinge,black,-w/2+.004,h/2-.05-v*.018,.0165,w*.5,.006,.002)}
+  lockerHitArea(g,V(0,0,0),V(w,h,d))
+  lockerHitArea(hinge,V(side*(-w/2+.004),0,.009),V(w,h,.023))
   lockers.push({g,hinge,open:0,target:0,swing:swing*side,tall})
   return {g,hinge,w,floor:-h/2+t}
  }
@@ -550,7 +568,7 @@ for(let k=0;k<stickerArt.length;k++){
   a.putImageData(data,0,0)
  })
  const s=mesh(stickerWall,new T.PlaneGeometry(width,width*H/W),flat(0xffffff,{map:art,transparent:true}),x,y,.2965+k*.0012)
- s.rotation.z=tilt
+ s.rotation.z=tilt;s.userData.sticker=true
 }
 const desk=place(exhibits,-1.26,1.115,.637)
 desk.userData.item='solder'
@@ -678,9 +696,16 @@ cyl(desk,silver,-.682,.078,.184,.081,.123);for(let y of [.024,.143])cyl(desk,blu
  for(let n=0;n<6;n++)box(wash,cloths[n],.66+(n%2)*.006,.013+n*.025,-.17,.2,.024,.16,.009).rotation.y=(n%3-1)*.05
  for(let n=0;n<3;n++)box(wash,cloths[n+2],.43,.013+n*.025,-.2,.18,.024,.14,.009).rotation.y=.2+n*.06
 }
-for(let j=0;j<2;j++){
- const g=place(exhibits,.756+j*.765,1.074,.657,j?.135:-.135),fabric=j?clay:teal
+const ochre=mat(0xd69a39,.04,.73)
+for(const [x,fabric,large] of [[.586,teal,false],[1.084,clay,false],[1.632,ochre,true]]){
+ const g=place(exhibits,x,1.066,.647)
  g.userData.item='seat'
+ if(large){
+  g.scale.set(1.025,1.16,1.055)
+  box(g,rubber,0,.607,-.104,.402,.179,.148,.05)
+  box(g,fabric,0,.618,-.035,.302,.134,.091,.04)
+  for(const k of sg)box(g,rubber,k*.219,.3,.195,.106,.066,.195,.031)
+ }else g.scale.set(.818,.91,.94)
  box(g,black,0,.048,0,.5,.092,.537,.036)
  box(g,rubber,0,.322,-.103,.512,.61,.253,.104).rotation.x=-.21
  box(g,fabric,0,.343,-.022,.374,.507,.126,.059).rotation.x=-.21
@@ -695,6 +720,9 @@ for(let j=0;j<2;j++){
  }
  box(g,red,0,.249,.202,.075,.071,.038,.014)
  box(g,fabric,0,.535,-.046,.291,.173,.113,.052)
+}
+for(let j=0;j<2;j++){
+ const fabric=j?clay:teal
  const rocker=place(exhibits,.753+j*.776,.192,.656,j?-.14:.14)
  rocker.userData.item='rocker'
  for(let k of sg){
@@ -733,8 +761,78 @@ function batch(p){let sets=new Map;p.updateWorldMatrix(true,true);let inv=p.matr
 p.traverse(o=>{if(!o.isMesh||o.material.transparent)return;let a=sets.get(o.material)||[];a.push(o);sets.set(o.material,a)})
 for(let [m,a] of sets){if(a.length<2)continue;let parts=a.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.deleteAttribute("uv");g.applyMatrix4(inv.clone().multiply(o.matrixWorld));o.removeFromParent();return g});mesh(p,mergeGeometries(parts),m)}}
 car.remove(lamp);[car,lamp,bay,left,back,right,front].forEach(batch);car.add(lamp);left.add(exhibits);right.add(exhibitsRight)
+const contactIcons=await Promise.all([emailIcon,linkedinIcon,githubIcon].map(async src=>{
+ const img=new Image()
+ img.src=src
+ await img.decode()
+ return img
+}))
+const poster=place(back,2.958,1.126,.238)
+box(poster,black,0,0,0,1.146,1.126,.071,.019)
+box(poster,silver,0,0,.038,1.129,1.109,.02,.009)
+const signWidth=1.10,signHeight=1.08
+const entries=[...document.querySelectorAll('#links a')]
+const contactRows=[
+ ['EMAIL',entries[0].textContent],
+ ['LINKEDIN','Clinton Masterson'],
+ ['GITHUB',new URL(entries[2].href).pathname.slice(1)]
+]
+const signFace=printFace(poster,0,0,.05,signWidth,signHeight,(a,w,h)=>{
+ const red='#c42231',ink='#152031'
+ a.fillStyle='#faf9f4';a.fillRect(0,0,w,h)
+ a.fillStyle=red;a.fillRect(0,0,w,214)
+ a.strokeStyle='white';a.lineWidth=11;a.lineJoin='round';a.beginPath();a.moveTo(112,42);a.lineTo(183,168);a.lineTo(41,168);a.closePath();a.stroke()
+ function words(text,x,y,size,color,max=825){a.fillStyle=color;a.font='bold '+size+'px Arial';a.fillText(text,x,y,max)}
+ words('!',97,151,88,'white')
+ words('EMERGENCY',222,96,83,'white',697)
+ words('INFORMATION',225,173,73,'white',695)
+ words('Clinton Masterson',55,310,62,ink)
+ for(const [i,[name,value]] of contactRows.entries()){
+  let y=355+181*i
+  a.fillStyle='#c7cbd0';a.fillRect(52,y,w-104,3)
+  a.drawImage(contactIcons[i],55,y+38,105,105)
+  words(name,197,y+67,32,'#536177')
+  words(value,195,y+127,48,ink,622)
+  a.strokeStyle=red;a.lineWidth=8;a.beginPath();a.moveTo(853,y+110);a.lineTo(895,y+68);a.lineTo(857,y+68);a.moveTo(895,y+68);a.lineTo(895,y+106);a.stroke()
+ }
+ a.fillStyle=red;a.fillRect(0,h-16,w,16)
+})
+const posterLinks=document.createElement('section')
+posterLinks.id='posterLinks'
+posterLinks.setAttribute('aria-label','Emergency Information — Clinton Masterson')
+posterLinks.hidden=true
+document.body.append(posterLinks)
+const rows=entries.map((entry,i)=>{
+ const link=entry.cloneNode(false)
+ link.setAttribute('aria-label',contactRows[i].join(' · '))
+ link.title=contactRows[i][1]
+ posterLinks.append(link)
+ return link
+})
+const exitPoster=document.createElement('button')
+exitPoster.textContent='Back to shop'
+exitPoster.onclick=()=>select(0)
+posterLinks.append(exitPoster)
+function openPoster(){
+ const at=signFace.getWorldPosition(V())
+ select(0,false,{poster:true,pose:[at.x,at.y,at.z+2.7,...at.toArray()]})
+}
+function positionPosterLinks(){
+ posterLinks.hidden=!!move||!focusView?.poster||!back.visible
+ if(posterLinks.hidden)return
+ const screen=(x,y)=>{
+  const p=signFace.localToWorld(V((x/960-.5)*signWidth,(.5-y/943)*signHeight,0)).project(camera)
+  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
+ }
+ rows.forEach((link,i)=>{
+  const [x,y]=screen(34,356+i*181),[right,bottom]=screen(926,535+i*181)
+  Object.assign(link.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px'})
+ })
+ exitPoster.style.top=Math.min(screen(480,943)[1]+16,innerHeight-54)+'px'
+}
+
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
-views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.32,1.27,-1.01,-3.17,.99,-1.14])
+views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.15,1.31,-1.01,-3.17,1.025,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
 topics.forEach((b,j)=>b.onclick=()=>select(j+6))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}
@@ -771,6 +869,7 @@ const hobbies=[
  ['Motorcycles','','Working on anything with an engine'],
  ['Sailing','','ASA 101, 103, 104 Certified']
 ]
+const familyStory=[2,'Personal Life','Born in NJ, Clint has lived in San Francisco since 2014. He lives with his wife and 3 kids (under 3 years old!)',[]]
 const stories={
  companies:[0,'Experience','',experience],
  truck:[0,'Experience','',experience],
@@ -781,21 +880,30 @@ const stories={
   ['Apartment solar','10 kWh battery · ESP32','I built a hybrid solar setup for my apartment. An ESP32 reads the battery cells over the CAN bus and displays the readings on a dashboard.']]],
  board:[1,'Projects','',[...espProjects,...audiProjects]],
  solder:[1,'Projects','',[...audiProjects,...espProjects]],
- seat:[2,'Hobbies','',hobbies],
- rocker:[2,'Hobbies','',hobbies]
+ seat:familyStory,
+ rocker:familyStory
 }
 const hint=$('#hint'),detail=$('#detail'),canvas=r.domElement,ray=new T.Raycaster()
 left.updateWorldMatrix(true,true)
-const regions=[...exhibits.children,...exhibitsRight.children].map(g=>new T.Box3().setFromObject(g).expandByScalar(g.userData.item?.startsWith('locker')?.75:.01)) // room for an open door
+right.updateWorldMatrix(true,true)
+const regions=[...exhibits.children,...exhibitsRight.children].map(g=>new T.Box3().setFromObject(g).expandByScalar(g.userData.item?.startsWith('locker')?.85:.01)) // room for an open door
 function pickCar(e){
  if(detail.open||move||view===5)return null
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
- const hit=ray.intersectObject(car,true)[0]
+ const hit=ray.intersectObject(car.userData.bodyRoot,true)[0]
  if(!hit)return null
  if([left,back,right,front].some(o=>o.visible&&ray.intersectObject(o,true).some(h=>h.distance<hit.distance-.002)))return null
  return 'cabin'
 }
-const pick=e=>pickItem(e)||pickCar(e)
+function pickPoster(e){
+ if(detail.open||move||!back.visible||focusView?.poster)return null
+ ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
+ const hit=ray.intersectObject(poster,true)[0]
+ if(!hit)return null
+ if([right,left,front,car.userData.bodyRoot].some(g=>g.visible&&ray.intersectObject(g,true).some(h=>h.distance<hit.distance-.002)))return null
+ return 'poster'
+}
+const pick=e=>pickPoster(e)||pickItem(e)||pickCar(e)
 function pickItem(e){
  if(detail.open||move)return null
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
@@ -807,23 +915,31 @@ function pickItem(e){
  }
  if(!hit)return null
  const nearer=o=>o.visible&&ray.intersectObject(o,true).some(h=>h.distance<hit.distance-.002)
- if([left,right].some(wall=>wall.visible&&wall.children.some(o=>o!==exhibits&&o!==exhibitsRight&&nearer(o)))||nearer(car)||nearer(back)||nearer(front))return null
+ if([left,right].some(wall=>wall.visible&&wall.children.some(o=>o!==exhibits&&o!==exhibitsRight&&nearer(o)))||nearer(car.userData.bodyRoot)||nearer(back)||nearer(front))return null
  let o=hit.object
  while(o&&o!==exhibits&&o!==exhibitsRight){if(o.userData.item){canvas.hitX=o.position.x;return o.userData.item};o=o.parent}
  return null
 }
 // red halo round whatever the pointer is over: every prop in the hovered section, a locker, or the car.
-// Each mesh gets two back-face shells pushed outward on screen, a tight bright one and a wide faint one.
+// Reserve bit 0 for the car silhouette. Each soft edge layer draws once per pixel,
+ // even where several parts of an exhibit overlap.
+camera.layers.enable(1)
+const haloLayers=[[.0024,.095,2],[.0055,.055,4],[.009,.025,8]]
 const haloShells=new Map,haloMats=new Map
-function haloMat(grow,opacity,outside){
+function haloMat(grow,opacity,bit,outside){
  const id=grow.toFixed(4)+'/'+opacity+'/'+outside
  if(!haloMats.has(id)){
-  const m=new T.MeshBasicMaterial({color:0xff2a3a,side:T.BackSide,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending})
+  const m=new T.MeshBasicMaterial({color:0xff3043,side:T.BackSide,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending})
   // push each vertex outward on screen by a fixed fraction of the view, so the halo is the same thickness at any zoom
   m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec2 haloDir=(normalMatrix*normal).xy;gl_Position.xy+=haloDir/max(length(haloDir),.0001)*vec2('+grow.toFixed(4)+','+(grow*16/9).toFixed(4)+')*gl_Position.w;')}
   m.customProgramCacheKey=()=>'halo'+grow.toFixed(4)
   // for the car, draw only where the car itself was not drawn, so nothing glows through the windows
-  if(outside){m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=T.NotEqualStencilFunc}
+  m.stencilWrite=true
+  m.stencilRef=0
+  m.stencilFunc=T.EqualStencilFunc
+  m.stencilFuncMask=bit|(outside?1:0)
+  m.stencilWriteMask=bit
+  m.stencilZPass=T.InvertStencilOp
   haloMats.set(id,m)
  }
  return haloMats.get(id)
@@ -833,30 +949,67 @@ function haloBuild(root,outside=false){
  root.traverse(o=>{if(o.isMesh&&o.geometry.attributes.normal)found.push(o)})
  if(outside)for(const o of found)for(const m of [o.material].flat()){m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=T.AlwaysStencilFunc;m.stencilZPass=T.ReplaceStencilOp}
  for(const o of found){
-  for(const [grow,opacity] of [[.0035,.95],[.009,.4]]){
-   const shell=new T.Mesh(o.geometry,haloMat(grow,opacity,outside))
-   shell.raycast=()=>{};shell.visible=false;shell.renderOrder=5;o.add(shell);shells.push(shell)
+  if(o.userData.sticker){
+   // Only transparent pixels connected to the outside can carry the rim.
+   const src=o.material.map.image,pad=20,{width,height}=o.geometry.parameters
+   const glowMap=tex(src.width+2*pad,src.height+2*pad,(a,w,h)=>{
+    a.drawImage(src,pad,pad)
+    const pixels=a.getImageData(0,0,w,h),rgba=pixels.data
+    const exterior=new Uint8Array(w*h),queue=new Uint32Array(w*h)
+    let tail=0
+    function visit(i){
+     if(!exterior[i]&&rgba[4*i+3]<32){exterior[i]=1;queue[tail++]=i}
+    }
+    visit(0)
+    for(let head=0;head<tail;head++){
+     const i=queue[head]
+     if(i%w)visit(i-1)
+     if(i%w<w-1)visit(i+1)
+     if(i>=w)visit(i-w)
+     if(i<w*(h-1))visit(i+w)
+    }
+    // Limit the red falloff to the first few pixels beyond the silhouette.
+    a.clearRect(0,0,w,h)
+    a.shadowColor='#ff3043'
+    for(const blur of [5,10,15]){a.shadowBlur=blur;a.drawImage(src,pad,pad)}
+    const rim=a.getImageData(0,0,w,h)
+    for(let i=0;i<exterior.length;i++){
+     const k=i*4
+     rim.data[k]=255;rim.data[k+1]=48;rim.data[k+2]=67
+     if(!exterior[i]||rgba[k+3]>0)rim.data[k+3]=0
+    }
+    a.putImageData(rim,0,0)
+   })
+   const extra=width*2*pad/src.width
+   const shell=new T.Mesh(new T.PlaneGeometry(width+extra,height+extra),new T.MeshBasicMaterial({map:glowMap,transparent:true,opacity:.52,depthWrite:false,blending:T.AdditiveBlending}))
+   shell.layers.set(1);shell.raycast=()=>{};shell.visible=false;shell.renderOrder=-1;o.add(shell);shells.push(shell)
+   continue
+  }
+  for(const [grow,opacity,bit] of haloLayers){
+   const shell=new T.Mesh(o.geometry,haloMat(grow,opacity,bit,outside))
+   shell.layers.set(1);shell.raycast=()=>{};shell.visible=false;shell.renderOrder=5;o.add(shell);shells.push(shell)
   }
  }
  return shells
 }
 let haloOn=null
 function setHalo(key){
- const group=key==null?null:key==='cabin'||key.startsWith('locker')?key:stories[key][0]
+ const group=key==null?null:key==='poster'||key==='cabin'||key.startsWith('locker')?key:stories[key][0]
  if(group===haloOn)return
  if(haloOn!==null)haloShells.get(haloOn).forEach(o=>o.visible=false)
  haloOn=group;dirty=true // the scene only redraws on demand
  if(group===null)return
  if(!haloShells.has(group)){
   const roots=[]
-  if(group==='cabin')roots.push(car)
+  if(group==='poster')roots.push(poster)
+  else if(group==='cabin')roots.push(car.userData.bodyRoot)
   else for(const props of [exhibits,exhibitsRight])props.traverse(o=>{const item=o.userData.item;if(item&&(item===group||stories[item]?.[0]===group))roots.push(o)})
   haloShells.set(group,roots.flatMap(o=>haloBuild(o,group==='cabin')))
  }
  haloShells.get(group).forEach(o=>o.visible=true)
 }
 function clearHint(){setHalo(null);hint.hidden=true;canvas.style.removeProperty('cursor')}
-let press,hoverPoint,focusView=null,readyItem=null,firstFrame=true
+let lastHover,press,hoverPoint,focusView=null,readyItem=null,firstFrame=true
 const itemCameras={
  diploma:[-2.05,2.39,3.59,-3.44,2.337,3.58],
  maryland:[-2.05,2.39,2.78,-3.44,2.337,2.77],
@@ -876,7 +1029,10 @@ function showHint(e){
  if(!key){clearHint();return}
  setHalo(key)
  canvas.style.cursor='pointer'
- if(key.startsWith('locker')){
+ if(key==='poster'){
+  hint.querySelector('span').textContent='Emergency Information'
+  hint.querySelector('small').textContent='Click to view contact links'
+ }else if(key.startsWith('locker')){
   hint.querySelector('span').textContent='Locker'
   hint.querySelector('small').textContent=lockers[+key.slice(6)].target?'Click to close':'Click to open'
  }else if(key==='cabin'){
@@ -895,11 +1051,11 @@ function openItem(key){
  readyItem=null
  clearHint();contact(false);spin(false)
  const [index,title,text]=stories[key]
- $('#category').textContent=topics[index].textContent
+ $('#category').textContent=index===2?'Clint Masterson':topics[index].textContent
  $('#itemName').textContent=title
  $('#itemStory').textContent=text;$('#itemStory').hidden=!text
  const list=$('#itemList')
- list.replaceChildren()
+ list.replaceChildren();list.hidden=stories[key][3].length===0
  for(const [name,sub,body,link,linkText] of stories[key][3]){
   const row=document.createElement('article')
   if(!sub&&!body){const h=document.createElement('h3');h.textContent=name;row.className='heading';row.append(h);list.append(row);continue}
@@ -935,7 +1091,8 @@ canvas.addEventListener('pointerup',e=>{
  const start=press;press=null
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
- if(start.key.startsWith('locker')){
+ if(start.key==='poster')openPoster()
+ else if(start.key.startsWith('locker')){
   // opening a locker flies the camera in to face it; closing it returns to the shop view, like closing a details panel
   const l=lockers[+start.key.slice(6)];l.target=l.target?0:1;dirty=true;hoverPoint=e
   if(l.target){
@@ -958,9 +1115,10 @@ canvas.addEventListener('keydown',e=>{
 })
 let view=0,move,dirty=true,buttons=[...document.querySelectorAll('nav button')]
 controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;controls.enableDamping=true;controls.dampingFactor=.12;controls.autoRotateSpeed=.8
-function spin(v){controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
-function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
-let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):Math.max(1,(i?1.39:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+function releasePoster(){if(focusView?.poster){focusView=null;posterLinks.hidden=true}}
+function spin(v){if(v)releasePoster();controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
+function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;posterLinks.hidden=true;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
+let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):Math.max(1,(i?1.39:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}
@@ -972,7 +1130,7 @@ $('#home').onclick=()=>select(0)
 r.domElement.ondblclick=e=>{if(!move?.item&&!readyItem&&!detail.open&&!pick(e))select(0)}
 $('#spin').onclick=()=>{move=null;readyItem=null;spin(!controls.autoRotate)}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-controls.addEventListener('start',()=>{move=null;readyItem=null;spin(false)})
+controls.addEventListener('start',()=>{releasePoster();move=null;readyItem=null;spin(false)})
 controls.addEventListener('change',()=>dirty=true)
 function frame(now){requestAnimationFrame(frame)
 if(move){let {start,end,to,from,time}=move,t=T.MathUtils.smootherstep(now-time,0,810),f=k=>T.MathUtils.lerp(from[k],to[k],t)
@@ -985,17 +1143,18 @@ controls.update()
 {const now=performance.now(),step=Math.min((now-(lockers.last||now))/450,.25);lockers.last=now
 for(const l of lockers)if(l.open!==l.target){l.open+=Math.sign(l.target-l.open)*Math.min(Math.abs(l.target-l.open),step||.02);l.hinge.rotation.y=l.swing*l.open*l.open*(3-2*l.open);dirty=true}}
 if(readyItem?.after&&now>=readyItem.after)openItem(readyItem.key)
-if(!dirty&&!hoverPoint)return;const repaint=dirty;dirty=false
+if(!dirty&&(!hoverPoint||hoverPoint===lastHover))return;const repaint=dirty;dirty=false
 left.visible=camera.position.x>-2.96
-right.visible=camera.position.x<3.04
+right.visible=camera.position.x<3.04&&!focusView?.poster
 back.visible=camera.position.z>-3.36
 front.visible=camera.position.z<3.97
 if(repaint){
  r.render(scene,camera)
+ positionPosterLinks()
  if(firstFrame){firstFrame=false;requestAnimationFrame(()=>pump.finish())}
  if(readyItem&&readyItem.after===null)readyItem.after=performance.now()+360
 }
-if(hoverPoint&&!move){showHint(hoverPoint);if(!controls.autoRotate)hoverPoint=null}
+if(hoverPoint&&!move&&(repaint||hoverPoint!==lastHover)){showHint(hoverPoint);lastHover=hoverPoint}
 }
 pump.stage(61)
 await nextPaint()
