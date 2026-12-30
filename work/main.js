@@ -7,6 +7,7 @@ import logoZipcar from './stickers/zipcar.png'
 import logoAvis from './stickers/avis.jpeg'
 import logoSkully from './stickers/skully.jpeg'
 import logoAdt from './stickers/adt.png'
+import logoLiquiMoly from './stickers/liquimoly.png'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -18,8 +19,8 @@ async function startWorkshop(){
  pump.stage(19)
  await nextPaint()
  const surface=document.createElement('canvas')
- if(!surface.getContext('webgl2',{antialias:true,alpha:true})){pump.fail('Enable WebGL 2 to open the workshop.');return}
-const r=new T.WebGLRenderer({canvas:surface,antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.025,100),controls=new OrbitControls(camera,r.domElement)
+ if(!surface.getContext('webgl2',{antialias:true,alpha:true,stencil:true})){pump.fail('Enable WebGL 2 to open the workshop.');return}
+const r=new T.WebGLRenderer({stencil:true,canvas:surface,antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.025,100),controls=new OrbitControls(camera,r.domElement)
 document.body.append(r.domElement)
 r.setPixelRatio(Math.min(devicePixelRatio,2))
 const grp=(p=scene)=>{let g=new T.Group;p.add(g);return g},car=grp(),bay=grp(),back=grp(),left=grp(),lamp=grp(car)
@@ -331,8 +332,11 @@ let y=2.324,u=x+(i-1.5)*.4
 cyl(left,tyre,u,y,.648,.366,.279,'x')
 for(let k of [-1,1])ring(left,black,u+k*.068,y,.648,.366,.006,'x')}
 pool(left,x,.75,2.824,2.26)}
+// drum label: the Liqui Moly logo wrapped round the front of each drum
+const drumLogo=new Image();drumLogo.src=logoLiquiMoly;await drumLogo.decode()
+const drumLabel=flat(0xffffff,{transparent:true,map:tex(drumLogo.width,drumLogo.height,a=>a.drawImage(drumLogo,0,0))})
 for(let i=0;i<2;i++){let z=2.32+i*.623
-cyl(left,red,-4,.508,z,.274,1);for(let y of [.063,.384,.705,.994])ring(left,black,-4,y,z,.273,.018,'y');label(left,'OIL',-4,.531,z+.28,.35,.178)}
+cyl(left,red,-3.45,.508,z,.274,1);for(let y of [.063,.384,.705,.994])ring(left,black,-3.45,y,z,.273,.018,'y');mesh(left,new T.CylinderGeometry(.2765,.2765,.25,32,1,true,-1.22,1.38),drumLabel,-3.45,.545,z)}
 
 const gold=mat(0xd9a450,.58,.32),cream=mat(0xe6d8c0,0,.7),teal=mat(0x318683,.06,.75),clay=mat(0xc46c49,.08,.73),rubber=mat(0x252934,.03,.83),blue=mat(0x106bbb),turq=flat(0x51f4d1)
 function printFace(g,x,y,z,w,h,draw){
@@ -366,7 +370,7 @@ for(let i=0;i<2;i++){
  const pane=mat(0x0a1118,.3,.12),lampWhite=flat(0xf4fbff),lampRed=flat(0xff2a3a),rubberBlack=mat(0x0d0e11,0,.85)
  const wheel=(g,m,x,y,z,rad,wide,hub)=>{cyl(g,rubberBlack,x,y,z,rad,wide,'z',28);cyl(g,m,x,y,z,rad*hub,wide+.04,'z',20);cyl(g,rubberBlack,x,y,z,rad*.16,wide+.07,'z',10)}
  // Rivian R1T pickup in Rivian Blue, 1:15. Side profiles are drawn in x (length) and y (height), then extruded across the width.
- const truck=place(left,-3.44,1.111,.68,-.55);truck.scale.setScalar(1/15)
+ const truck=place(exhibits,-3.44,1.111,.68,-.55);truck.userData.item='truck';truck.scale.setScalar(1/15)
  const rivianBlue=mat(0x4a82bd,.45,.28),alloyGrey=mat(0x8a9097,.7,.35)
  const slab=(g,m,shape,width,z=0,bevel=.05)=>{const geo=new T.ExtrudeGeometry(shape,{depth:width-bevel*2,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelOffset:-bevel,bevelSegments:3,curveSegments:16});geo.translate(0,0,-(width-bevel*2)/2);return mesh(g,geo,m,0,0,z)}
  const poly=pts=>{const sh=new T.Shape();pts.forEach(([x,y],n)=>sh[n?'lineTo':'moveTo'](x,y));sh.closePath();return sh}
@@ -407,7 +411,7 @@ for(let i=0;i<2;i++){
  box(truck,lampRed,-2.735,1.2,0,.03,.06,1.8)
  for(const x of axles)for(const z of [-.9,.9])wheel(truck,alloyGrey,x,.43,z,.43,.3,.6)
  // John Deere 5130ML low-profile tractor, 1:13.5
- const tractor=place(left,-2.93,1.111,.64,-.38);tractor.scale.setScalar(1/13.5)
+ const tractor=place(exhibits,-2.93,1.111,.64,-.38);tractor.userData.item='tractor';tractor.scale.setScalar(1/13.5)
  const deere=mat(0x2f7d32,.2,.4),yellow=mat(0xf7d417,.15,.45)
  box(tractor,black,.25,.78,0,3.3,.4,.6,.05)
  box(tractor,deere,1.15,1.28,0,1.75,.6,.8,.12)
@@ -428,6 +432,7 @@ for(let i=0;i<2;i++){
 // company stickers on the tool board under the diplomas, at loose angles
 // [image, x, y, tilt, width, remove the image's own white background]
 const stickerArt=[[logoBearFlag,-3.70,1.70,-.17,.21,1],[logoRivian,-3.36,1.75,.13,.19],[logoZipcar,-3.02,1.69,-.09,.19],[logoAvis,-3.50,1.45,.08,.31,1],[logoSkully,-3.08,1.42,-.21,.24],[logoAdt,-2.72,1.52,.22,.18]]
+const stickerWall=place(exhibits,0,0,0);stickerWall.userData.item='companies'
 for(let k=0;k<stickerArt.length;k++){
  const [src,x,y,tilt,width,cutWhite]=stickerArt[k],img=new Image()
  img.src=src;await img.decode()
@@ -449,7 +454,7 @@ for(let k=0;k<stickerArt.length;k++){
   }
   a.putImageData(data,0,0)
  })
- const s=mesh(left,new T.PlaneGeometry(width,width*H/W),flat(0xffffff,{map:art,transparent:true}),x,y,.2965+k*.0012)
+ const s=mesh(stickerWall,new T.PlaneGeometry(width,width*H/W),flat(0xffffff,{map:art,transparent:true}),x,y,.2965+k*.0012)
  s.rotation.z=tilt
 }
 const desk=place(exhibits,-1.26,1.115,.637)
@@ -487,7 +492,7 @@ cyl(desk,silver,-.682,.078,.184,.081,.123);for(let y of [.024,.143])cyl(desk,blu
  const stainless=mat(0xd6dade,.92,.16),alu=mat(0xb4bbc2,.78,.36),core=mat(0x2a2f36,.6,.5)
  const parts=place(left,2.94,1.066,.65)
  // two downpipes: mandrel-bent stainless tube, high-flow cat, flanges at both ends
- for(const [x,z,turn] of [[-.47,.2,.08],[-.43,-.12,-.1]]){
+ for(const [x,z,turn] of [[-.5,.03,.06],[-.46,-.24,-.08]]){
   const d=place(parts,x,0,z,turn)
   line(d,stainless,[[-.3,.05,0],[-.12,.05,0],[.0,.05,-.03],[.1,.07,-.1],[.2,.12,-.13],[.3,.14,-.13]],.04,true)
   cyl(d,stainless,-.19,.05,0,.058,.15,'x',28)
@@ -495,19 +500,56 @@ cyl(desk,silver,-.682,.078,.184,.081,.123);for(let y of [.024,.143])cyl(desk,blu
   cyl(d,alu,-.305,.05,0,.064,.012,'x',6);cyl(d,alu,.3,.14,-.13,.06,.012,'x',28)
   cyl(d,black,-.02,.094,-.012,.011,.03,'y',10)
  }
- // two side-mount intercoolers: bar-and-plate core between cast end tanks
- for(const [x,z,turn,lean] of [[.12,.02,.25,-.16],[.2,.25,-.1,-1.47]]){
-  const ic=place(parts,x,lean<-1?.045:.125,z,turn);ic.rotation.x=lean
-  box(ic,alu,0,0,0,.25,.22,.07)
-  for(const f of [-1,1]){
-   box(ic,core,0,0,f*.036,.235,.2,.002)
-   for(let n=0;n<9;n++)box(ic,alu,0,-.088+n*.022,f*.0375,.235,.005,.002)
-   box(ic,alu,f*.15,0,0,.06,.24,.08,.02)
-   cyl(ic,alu,f*.15,.07,.06,.03,.07,'z',20);cyl(ic,black,f*.15,.07,.096,.024,.004,'z',20)
+ // two side-mount intercoolers, a mirrored pair: square bar-and-plate core, cast side tank with an inlet port, and a tall outlet pipe
+ const fins=mat(0xffffff,.55,.5,{transparent:true,map:tex(256,256,(a,W,H)=>{
+  a.fillStyle='#98a0a8';a.fillRect(0,0,W,H)
+  a.fillStyle='#2b3037';for(let x=5;x<W;x+=9)a.fillRect(x,0,5,H)
+  a.fillStyle='rgba(190,198,206,.75)';for(let y=0;y<H;y+=4)a.fillRect(0,y,W,1.4)
+  a.fillStyle='#aab1b8';for(let y=0;y<H;y+=32)a.fillRect(0,y,W,3)
+ })})
+ for(const [x,z,turn,side] of [[.02,-.14,.2,-1],[.3,.12,.12,1]]){
+  const ic=place(parts,x,0,z,turn),w=.27,h=.3,d=.11
+  box(ic,core,0,h/2+.012,0,w,h,d-.006)
+  for(const f of sg)mesh(ic,new T.PlaneGeometry(w,h),fins,0,h/2+.012,f*(d/2-.002)).rotation.y=f>0?0:pi
+  for(const y of [.006,h+.018])box(ic,alu,0,y,0,w+.012,.014,d+.006,.003)
+  box(ic,alu,-side*(w/2+.004),h/2+.012,0,.012,h+.02,d+.004)
+  // cast tank down one side, deeper at the bottom
+  const tx=side*(w/2+.035)
+  box(ic,alu,tx,h/2+.012,0,.07,h+.02,d+.01,.022)
+  box(ic,alu,tx+side*.018,h*.3,0,.075,h*.5,d+.012,.028)
+  // inlet port on the face of the tank, with a beaded lip
+  cyl(ic,alu,tx+side*.012,h*.28,d/2+.03,.042,.06,'z',24);ring(ic,alu,tx+side*.012,h*.28,d/2+.058,.042,.006);cyl(ic,core,tx+side*.012,h*.28,d/2+.0605,.036,.002,'z',24)
+  // outlet pipe rising from the top of the tank, kicked outward, with a threaded end
+  const top=[tx+side*.11,h+.25,-.01]
+  line(ic,alu,[[tx,h-.02,0],[tx+side*.012,h+.05,0],[tx+side*.06,h+.14,-.005],[tx+side*.1,h+.22,-.01],top],.033,true)
+  for(let n=0;n<4;n++)ring(ic,stainless,top[0]-side*.004*n,top[1]-.011*n,top[2],.035,.004,'y')
+  // mounting tabs and the top bracket
+  for(const y of [.05,h-.03]){box(ic,alu,tx+side*.05,y,-.02,.05,.012,.05,.004);cyl(ic,black,tx+side*.06,y+.007,-.02,.008,.002,'y',10)}
+  box(ic,alu,-side*.05,h+.04,-d/2+.01,.05,.05,.012,.004)
+ }
+ // two-piece brake rotors: slotted iron ring bolted to an anodised alloy hat
+ const iron=mat(0xc9ced3,.85,.3),hat=mat(0x4b453b,.75,.38)
+ const slots=mat(0xffffff,.85,.3,{transparent:true,map:tex(512,512,(a,W,H)=>{
+  a.fillStyle='#c9ced3';a.fillRect(0,0,W,H)
+  a.strokeStyle='#4a5058';a.lineWidth=5;a.lineCap='round'
+  for(let n=0;n<16;n++){
+   a.save();a.translate(W/2,H/2);a.rotate(n*Math.PI/8)
+   for(const [r,len] of [[232,-52],[186,-40]]){a.beginPath();a.moveTo(0,-r);a.quadraticCurveTo(4,-r-len*.6,-20,-r-len);a.stroke()}
+   a.restore()
   }
+ })})
+ for(const [x,y,z,tiltX,tiltZ] of [[.63,.019,.14,0,0],[.6,.19,-.26,1.32,.0]]){
+  const r=place(parts,x,y,z);r.rotation.x=tiltX;r.rotation.z=tiltZ
+  for(const f of sg)cyl(r,iron,0,f*.012,0,.19,.011,'y',48)
+  cyl(r,core,0,0,0,.186,.014,'y',48)
+  for(const f of sg)mesh(r,new T.RingGeometry(.108,.189,48),slots,0,f*.0178,0).rotation.x=-f*pi/2
+  cyl(r,hat,0,.006,0,.112,.03,'y',40);cyl(r,hat,0,.036,0,.09,.034,'y',40)
+  cyl(r,black,0,.0535,0,.034,.002,'y',24)
+  for(let n=0;n<5;n++){const q=n*pi*2/5;cyl(r,black,Math.cos(q)*.058,.0535,Math.sin(q)*.058,.008,.002,'y',12)}
+  for(let n=0;n<10;n++){const q=n*pi/5;cyl(r,stainless,Math.cos(q)*.101,.0225,Math.sin(q)*.101,.006,.006,'y',8)}
  }
  // ECU: finned alloy case with a multi-pin connector
- const ecu=place(parts,.6,0,.1,-.2)
+ const ecu=place(parts,-.5,0,.28,.12)
  box(ecu,alu,0,.032,0,.26,.064,.2,.008)
  for(let n=0;n<8;n++)box(ecu,alu,-.098+n*.028,.07,-.01,.008,.014,.15)
  box(ecu,black,0,.032,.108,.18,.04,.03,.006)
@@ -613,6 +655,9 @@ const career=[
  ['ADT Security','Product Manager · Sep 2013 – Jun 2015','I took ADT Canopy from concept to launch and helped develop the LG Smart Security device.']
 ]
 const stories={
+ companies:[0,'Where I’ve worked','Each sticker on the tool board is a company from my career, from home security to autonomous tractors.',career],
+ truck:[0,'Rivian R1T','The model pickup on the bench stands for my time at Rivian.',[career[1]]],
+ tractor:[0,'John Deere 5130ML','The model tractor stands for the autonomous tractors I work on at Bear Flag Robotics.',[career[0]]],
  diploma:[0,'Arizona State University','I earned my master’s in computer science at Arizona State University in 2022 while working in connected vehicles and service software.',career],
  maryland:[0,'University of Maryland','I earned my bachelor’s in sociology at the University of Maryland in 2011. My product work has since taken me from home security to autonomous tractors.',career],
  scope:[1,'Oscilloscope','An oscilloscope plots an electrical signal over time. The traces on this screen are a nod to my interest in making hardware data visible.',[
@@ -655,7 +700,50 @@ function pickItem(e){
  while(o&&o!==exhibits){if(o.userData.item){canvas.hitX=o.position.x;return o.userData.item};o=o.parent}
  return null
 }
-function clearHint(){hint.hidden=true;canvas.style.removeProperty('cursor')}
+// red halo round whatever the pointer is over: every prop in the hovered section, or the car.
+// Each mesh gets two back-face shells pushed outward on screen, a tight bright one and a wide faint one.
+const haloShells=new Map,haloMats=new Map
+function haloMat(grow,opacity,outside){
+ const id=grow.toFixed(4)+'/'+opacity+'/'+outside
+ if(!haloMats.has(id)){
+  const m=new T.MeshBasicMaterial({color:0xff2a3a,side:T.BackSide,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending})
+  // push each vertex outward on screen by a fixed fraction of the view, so the halo is the same thickness at any zoom
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec2 haloDir=(normalMatrix*normal).xy;gl_Position.xy+=haloDir/max(length(haloDir),.0001)*vec2('+grow.toFixed(4)+','+(grow*16/9).toFixed(4)+')*gl_Position.w;')}
+  m.customProgramCacheKey=()=>'halo'+grow.toFixed(4)
+  // for the car, draw only where the car itself was not drawn, so nothing glows through the windows
+  if(outside){m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=T.NotEqualStencilFunc}
+  haloMats.set(id,m)
+ }
+ return haloMats.get(id)
+}
+function haloBuild(root,outside=false){
+ const found=[],shells=[]
+ root.traverse(o=>{if(o.isMesh&&o.geometry.attributes.normal)found.push(o)})
+ if(outside)for(const o of found)for(const m of [o.material].flat()){m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=T.AlwaysStencilFunc;m.stencilZPass=T.ReplaceStencilOp}
+ for(const o of found){
+  for(const [grow,opacity] of [[.0035,.95],[.009,.4]]){
+   const shell=new T.Mesh(o.geometry,haloMat(grow,opacity,outside))
+   shell.raycast=()=>{};shell.visible=false;shell.renderOrder=5;o.add(shell);shells.push(shell)
+  }
+ }
+ return shells
+}
+let haloOn=null
+function setHalo(key){
+ const group=key==null?null:key==='cabin'?'cabin':stories[key][0]
+ if(group===haloOn)return
+ if(haloOn!==null)haloShells.get(haloOn).forEach(o=>o.visible=false)
+ haloOn=group;dirty=true // the scene only redraws on demand
+ if(group===null)return
+ if(!haloShells.has(group)){
+  const roots=[]
+  if(group==='cabin')roots.push(car)
+  else exhibits.traverse(o=>{if(o.userData.item&&stories[o.userData.item][0]===group)roots.push(o)})
+  haloShells.set(group,roots.flatMap(o=>haloBuild(o,group==='cabin')))
+ }
+ haloShells.get(group).forEach(o=>o.visible=true)
+}
+function clearHint(){setHalo(null);hint.hidden=true;canvas.style.removeProperty('cursor')}
 let press,hoverPoint,focusView=null,readyItem=null,firstFrame=true
 const itemCameras={
  diploma:[-2.05,2.39,3.59,-3.44,2.337,3.58],
@@ -674,6 +762,7 @@ function inspect(key,x){
 function showHint(e){
  const key=pick(e)
  if(!key){clearHint();return}
+ setHalo(key)
  canvas.style.cursor='pointer'
  if(key==='cabin'){
   hint.querySelector('span').textContent='Cabin'
