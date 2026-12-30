@@ -834,7 +834,8 @@ function positionPosterLinks(){
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
 views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.15,1.31,-1.01,-3.17,1.025,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
-topics.forEach((b,j)=>b.onclick=()=>select(j+6))
+// a tab flies to its area and then opens that area's panel, the same as clicking an item there
+topics.forEach((b,j)=>b.onclick=()=>select(j+6,false,null,['diploma','solder','seat'][j]))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}
 $('#contact').onclick=()=>contact($('#links').hidden)
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#topics'))contact(false)})
@@ -1118,7 +1119,8 @@ controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;
 function releasePoster(){if(focusView?.poster){focusView=null;posterLinks.hidden=true}}
 function spin(v){if(v)releasePoster();controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
 function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;posterLinks.hidden=true;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
-let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):Math.max(1,(i?1.39:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+// the opening shop view (i 0) sits a little closer than the framing that fits the whole room
+let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):i?Math.max(1,1.39/camera.aspect):.87*Math.max(1,1.53/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}

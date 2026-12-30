@@ -31,7 +31,7 @@ const home = async () => { await js(`document.querySelector('#home').click()`); 
 const dialog = () => js(`document.querySelector('#detail').open?document.querySelector('#itemName').innerText:null`)
 out.loaded = await js(`!document.querySelector('#fuel')`)
 out.nav = await js(`!!document.querySelector('nav')`)
-const spots = {diploma: [268, 243], maryland: [316, 232], scope: [386, 288], solder: [445, 280], seat: [520, 245], rocker: [518, 298], car: [640, 420]}
+const spots = {diploma: [210, 228], maryland: [268, 212], scope: [350, 275], solder: [425, 265], seat: [500, 232], rocker: [530, 285], car: [640, 420]}
 out.shopHover = {}
 for (const [k, [x, y]] of Object.entries(spots)) out.shopHover[k] = await hover(x, y)
 const camPos = () => js(`document.querySelector('canvas').dataset.cam||''`)
