@@ -1,0 +1,6 @@
+# Bundle src/ into the single self-contained page at site/index.html.
+set -e
+cd "$(dirname "$0")/.."
+mkdir -p site node_modules/.cache
+node_modules/.bin/esbuild src/main.js --loader:.glb=binary --loader:.png=dataurl --loader:.jpeg=dataurl --bundle --minify --outfile=node_modules/.cache/app.js
+(cat src/head; echo '<script type=module>'; cat node_modules/.cache/app.js; echo '</script><!--'; cat node_modules/three/LICENSE; echo '-->') > site/index.html

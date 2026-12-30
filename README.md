@@ -3,23 +3,46 @@
 Clint's Shop: a personal site built as a 3D workshop around an Audi RS6 Avant GT.
 The props in the shop lead to work experience, hobbies, personal life and contact details.
 
+## Layout
+
+- `site/` is exactly what gets deployed. `site/index.html` is the whole site in one self-contained file.
+- `src/main.js` is the scene and interaction code.
+- `src/head` is the page shell: styles, menus and the loading screen.
+- `src/assets/` holds the optimised car model, company logos, contact icons and the locker photo.
+- `scripts/` holds the build, test and deploy commands.
+
 ## View
 
-Open `outputs/RS6.html` in a browser. It is a single self-contained file.
+Open `site/index.html` in a browser.
 
 ## Build
 
 ```bash
-cd work
 npm install
-sh build
 ```
 
-- `work/main.js` is the scene and interaction code.
-- `work/head` is the page shell: styles, menus and the loading screen.
-- `work/opt.glb` is the optimised car model.
-- `work/build` bundles them into `outputs/RS6.html`.
-- `work/claude-test.mjs` is a headless browser check (`node claude-test.mjs`).
+```bash
+sh scripts/build
+```
+
+## Test
+
+A headless browser check of hovers, clicks and panels (uses a Playwright-installed Chromium):
+
+```bash
+node scripts/test.mjs
+```
+
+## Deploy
+
+Uploads the page to the S3 bucket behind CloudFront. Needs the AWS CLI, signed in.
+
+```bash
+BUCKET=my-bucket DISTRIBUTION_ID=E123ABC sh scripts/deploy
+```
+
+The page is uploaded gzipped, because it is over the 10 MB size up to which CloudFront compresses by itself.
+Set `SITE_KEY=default.html` if the distribution's root object is not `index.html`.
 
 ## Credits
 

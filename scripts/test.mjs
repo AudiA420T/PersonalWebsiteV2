@@ -1,9 +1,9 @@
-// Headless check of RS6.html: drives Chrome over the DevTools protocol (no extra packages).
+// Headless check of site/index.html: drives Chrome over the DevTools protocol (no extra packages).
 import {spawn} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 const chrome = homedir() + '/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell'
-const page = 'file://' + new URL('../outputs/RS6.html', import.meta.url).pathname
+const page = 'file://' + new URL('../site/index.html', import.meta.url).pathname + '?still'
 const port = 9377
 const proc = spawn(chrome, ['--remote-debugging-port=' + port, '--window-size=1280,720', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl', 'about:blank'], {stdio: 'ignore'})
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -15,7 +15,7 @@ let id = 0; const waiting = new Map(), errors = []
 ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) waiting.get(d.id)?.(d); else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text) }
 const send = (method, params = {}) => new Promise(r => { waiting.set(++id, d => r(d.result)); ws.send(JSON.stringify({id, method, params})) })
 const js = async expr => (await send('Runtime.evaluate', {expression: expr, returnByValue: true, awaitPromise: true})).result?.value
-const shot = async name => writeFileSync(new URL(name, import.meta.url), Buffer.from((await send('Page.captureScreenshot', {format: 'png'})).data, 'base64'))
+const shot = async name => writeFileSync(new URL('../work/' + name, import.meta.url), Buffer.from((await send('Page.captureScreenshot', {format: 'png'})).data, 'base64'))
 const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', {type, x, y, button: 'none', ...extra})
 const click = async (x, y) => { await mouse('mousePressed', x, y, {button: 'left', clickCount: 1}); await mouse('mouseReleased', x, y, {button: 'left', clickCount: 1}) }
 const cam = () => js(`(()=>{const h=document.querySelector('#hint');return {hint:h.hidden?null:h.innerText.replace(/\\n/g,' | '),nav:!!document.querySelector('nav'),title:document.querySelector('header h1').innerText,h1px:parseFloat(getComputedStyle(document.querySelector('header h1')).fontSize)}})()`)

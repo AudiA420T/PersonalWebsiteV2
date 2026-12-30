@@ -1,17 +1,17 @@
-import emailIcon from './contacts/mail1.png'
-import linkedinIcon from './contacts/linkedin.png'
-import githubIcon from './contacts/github.png'
+import emailIcon from './assets/contacts/mail1.png'
+import linkedinIcon from './assets/contacts/linkedin.png'
+import githubIcon from './assets/contacts/github.png'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import bytes from './opt.glb'
-import logoBearFlag from './stickers/bearflag.jpeg'
-import logoRivian from './stickers/rivian.png'
-import logoZipcar from './stickers/zipcar.png'
-import logoAvis from './stickers/avis.jpeg'
-import logoSkully from './stickers/skully.jpeg'
-import logoAdt from './stickers/adt.png'
-import logoLiquiMoly from './stickers/liquimoly.png'
-import lockerPhoto from './locker/photo.jpeg'
+import bytes from './assets/car.glb'
+import logoBearFlag from './assets/stickers/bearflag.jpeg'
+import logoRivian from './assets/stickers/rivian.png'
+import logoZipcar from './assets/stickers/zipcar.png'
+import logoAvis from './assets/stickers/avis.jpeg'
+import logoSkully from './assets/stickers/skully.jpeg'
+import logoAdt from './assets/stickers/adt.png'
+import logoLiquiMoly from './assets/stickers/liquimoly.png'
+import lockerPhoto from './assets/locker/photo.jpeg'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -266,9 +266,9 @@ box(front,black,0,1.136,.255,3.56,.905,.14,.04)
  box(front,steel,-.86,1.15,.328,1.62,.82,.008,.003)
  mesh(front,new T.PlaneGeometry(1.58,.79),flat(0xffffff,{map:sign,transparent:true}),-.86,1.15,.336)
  for(const k of sg)for(const q of sg)cyl(front,steel,-.86+k*.74,1.15+q*.345,.337,.014,.006,'z',10)
- for(let i=0;i<4;i++)ring(front,white,.98+(i-1.5)*.296,1.26,.35,.199,.026)
+ for(let i=0;i<4;i++)ring(front,white,.865+(i-1.5)*.296,1.136,.35,.199,.026) // centred in the panel space to the right of the sign
 }
-box(front,hot,.98,.86,.337,1.3,.024,.014)
+box(front,hot,.865,.78,.337,1.3,.024,.014)
 box(right,black,-2.96,1.32,.293,1.49,2.64,.172)
 box(right,slat,-2.96,1.28,.389,1.34,2.56,.036)
 box(right,black,-2.96,1.907,.422,.89,.716,.052)
@@ -1123,6 +1123,8 @@ to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-f
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}
 window.onresize=resize;resize()
+// the shop turns slowly by default until the visitor drags, picks something or changes view (?still keeps it fixed, for tests)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('still'))spin(true)
 buttons.forEach((b,i)=>b.onclick=()=>select(i))
 $('#lights').onclick=e=>{lamp.visible=!lamp.visible;lit.forEach(m=>{m.emissiveIntensity=lamp.visible?1:0});e.currentTarget.setAttribute('aria-pressed',lamp.visible);dirty=true}
 $('#reset').onclick=()=>select(0)
