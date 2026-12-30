@@ -438,9 +438,9 @@ function showHint(e){
   hint.querySelector('span').textContent='Cabin'
   hint.querySelector('small').textContent='Audi RS6 · Click to sit inside'
  }else{
-  const [index,title]=stories[key]
+  const index=stories[key][0]
   hint.querySelector('span').textContent=topics[index].textContent
-  hint.querySelector('small').textContent=(index===0?'Diploma · ':'')+title+' · Click for details'
+  hint.querySelector('small').textContent=view===6+index?'Click an item for details':'Click to view this section'
  }
  hint.hidden=false
  hint.style.left=Math.max(6,Math.min(innerWidth-hint.offsetWidth-8,e.clientX+16))+'px'
@@ -486,7 +486,9 @@ canvas.addEventListener('pointerup',e=>{
  const start=press;press=null
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
- if(start.key==='cabin')select(5);else inspect(start.key,canvas.hitX)
+ if(start.key==='cabin')select(5)
+ else if(view===6+stories[start.key][0])inspect(start.key,canvas.hitX)
+ else select(6+stories[start.key][0])
 })
 function leave(){clearHint();hoverPoint=null;press=null}
 for(const event of ['pointerleave','pointercancel','wheel'])canvas.addEventListener(event,leave)

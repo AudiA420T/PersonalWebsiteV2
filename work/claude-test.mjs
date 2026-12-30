@@ -25,27 +25,32 @@ await send('Page.navigate', {url: page})
 for (let i = 0; i < 240; i++) { await sleep(500); if (await js(`!document.querySelector('#fuel')`)) break }
 await sleep(1500)
 const out = {}
+const hint = () => js(`(()=>{const h=document.querySelector('#hint');return h.hidden?null:h.innerText.replace(/\\n/g,' | ')})()`)
+const hover = async (x, y) => { await mouse('mouseMoved', x - 6, y - 4); await sleep(250); await mouse('mouseMoved', x, y); await sleep(900); return hint() }
+const home = async () => { await js(`document.querySelector('#home').click()`); await sleep(2200) }
+const dialog = () => js(`document.querySelector('#detail').open?document.querySelector('#itemName').innerText:null`)
 out.loaded = await js(`!document.querySelector('#fuel')`)
-out.start = await cam(); await shot('claude-1-shop.png')
-// hover the car (centre of the screen in the shop view)
-await mouse('mouseMoved', 600, 400); await sleep(300); await mouse('mouseMoved', 640, 420); await sleep(900)
-out.hoverCar = await cam(); await shot('claude-2-hover.png')
-// hover the floor far from the car
-await mouse('mouseMoved', 1180, 660); await sleep(900)
-out.hoverFloor = await cam()
-// click the car -> cabin
-await mouse('mouseMoved', 640, 420); await sleep(300); await click(640, 420); await sleep(2500)
-await shot('claude-3-cabin.png')
-await mouse('mouseMoved', 600, 400); await sleep(900)
-out.hoverInCabin = await cam()
-// click the title -> shop
-const r = await js(`(()=>{const b=document.querySelector('#home').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`)
-await mouse('mouseMoved', r[0], r[1]); await click(r[0], r[1]); await sleep(2500)
-await shot('claude-4-back.png')
-// an exhibit still works: hover the diplomas via the Work experience topic
-await js(`document.querySelector('#topics button').click()`); await sleep(2500)
-await mouse('mouseMoved', 420, 340); await sleep(300); await mouse('mouseMoved', 430, 345); await sleep(900)
-out.hoverDiploma = await cam(); await shot('claude-5-topic.png')
+out.nav = await js(`!!document.querySelector('nav')`)
+const spots = {diploma: [268, 243], maryland: [316, 232], scope: [386, 288], solder: [445, 280], seat: [520, 245], rocker: [518, 298], car: [640, 420]}
+out.shopHover = {}
+for (const [k, [x, y]] of Object.entries(spots)) out.shopHover[k] = await hover(x, y)
+for (const k of ['diploma', 'scope', 'seat']) {
+  await home(); const [x, y] = spots[k]
+  await hover(x, y); await click(x, y); await sleep(2600)
+  await mouse('mouseMoved', 1270, 700); await sleep(300)
+  await shot('claude-section-' + k + '.png')
+  out['after ' + k] = {dialog: await dialog(), pressed: await js(`[...document.querySelectorAll('#topics button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.innerText).join()`)}
+}
+// inside the Work experience section: hover and click a diploma -> details
+await home(); await hover(...spots.diploma); await click(...spots.diploma); await sleep(2600)
+out.insideHover = await hover(430, 345)
+await click(430, 345); await sleep(3200)
+out.insideClickDialog = await dialog()
+await shot('claude-section-detail.png')
+// car still opens the cabin, title returns
+await js(`document.querySelector('#detail').close()`); await home()
+await hover(...spots.car); await click(...spots.car); await sleep(2500)
+out.cabinFov = await hover(600, 400)
 out.errors = errors
 console.log(JSON.stringify(out, null, 1))
 ws.close(); proc.kill()
