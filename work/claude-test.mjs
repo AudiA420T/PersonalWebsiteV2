@@ -34,23 +34,22 @@ out.nav = await js(`!!document.querySelector('nav')`)
 const spots = {diploma: [268, 243], maryland: [316, 232], scope: [386, 288], solder: [445, 280], seat: [520, 245], rocker: [518, 298], car: [640, 420]}
 out.shopHover = {}
 for (const [k, [x, y]] of Object.entries(spots)) out.shopHover[k] = await hover(x, y)
-for (const k of ['diploma', 'scope', 'seat']) {
+const camPos = () => js(`document.querySelector('canvas').dataset.cam||''`)
+for (const [k, how] of [['diploma', '#closeDetail'], ['scope', '#inspectItem'], ['seat', 'Escape'], ['maryland', '#closeDetail']]) {
   await home(); const [x, y] = spots[k]
-  await hover(x, y); await click(x, y); await sleep(2600)
-  await mouse('mouseMoved', 1270, 700); await sleep(300)
+  await hover(x, y); await click(x, y); await sleep(1500)
   await shot('claude-section-' + k + '.png')
-  out['after ' + k] = {dialog: await dialog(), pressed: await js(`[...document.querySelectorAll('#topics button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.innerText).join()`)}
+  await sleep(1800)
+  const opened = await dialog()
+  await shot('claude-modal-' + k + '.png')
+  if (how === 'Escape') { await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27}); await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27}) }
+  else await js(`document.querySelector('${how}').click()`)
+  await sleep(2400)
+  await shot('claude-closed-' + k + '.png')
+  out['click ' + k] = {opened, closedWith: how, dialogAfter: await dialog(), pressedAfter: await js(`[...document.querySelectorAll('#topics button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.innerText).join()`), hoverCarAfter: await hover(...spots.car)}
 }
-// inside the Work experience section: hover and click a diploma -> details
-await home(); await hover(...spots.diploma); await click(...spots.diploma); await sleep(2600)
-out.insideHover = await hover(430, 345)
-await click(430, 345); await sleep(3200)
-out.insideClickDialog = await dialog()
-await shot('claude-section-detail.png')
-// car still opens the cabin, title returns
-await js(`document.querySelector('#detail').close()`); await home()
-await hover(...spots.car); await click(...spots.car); await sleep(2500)
-out.cabinFov = await hover(600, 400)
+await home(); await hover(...spots.car); await click(...spots.car); await sleep(2500)
+out.cabinHover = await hover(600, 400)
 out.errors = errors
 console.log(JSON.stringify(out, null, 1))
 ws.close(); proc.kill()

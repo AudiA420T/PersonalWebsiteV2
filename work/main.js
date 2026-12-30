@@ -440,7 +440,7 @@ function showHint(e){
  }else{
   const index=stories[key][0]
   hint.querySelector('span').textContent=topics[index].textContent
-  hint.querySelector('small').textContent=view===6+index?'Click an item for details':'Click to view this section'
+  hint.querySelector('small').textContent='Click for details'
  }
  hint.hidden=false
  hint.style.left=Math.max(6,Math.min(innerWidth-hint.offsetWidth-8,e.clientX+16))+'px'
@@ -472,6 +472,7 @@ detail.addEventListener('click',e=>{
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)detail.close()
 })
 $('#inspectItem').onclick=()=>detail.close()
+detail.addEventListener('close',()=>select(0))
 canvas.addEventListener('pointerdown',e=>{
  hoverPoint=null;clearHint()
  if(press||e.button!==0||!e.isPrimary){press=null;return}
@@ -487,8 +488,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
  if(start.key==='cabin')select(5)
- else if(view===6+stories[start.key][0])inspect(start.key,canvas.hitX)
- else select(6+stories[start.key][0])
+ else select(6+stories[start.key][0],false,null,start.key)
 })
 function leave(){clearHint();hoverPoint=null;press=null}
 for(const event of ['pointerleave','pointercancel','wheel'])canvas.addEventListener(event,leave)
@@ -501,10 +501,10 @@ canvas.addEventListener('keydown',e=>{
 let view=0,move,dirty=true,buttons=[...document.querySelectorAll('nav button')]
 controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;controls.enableDamping=true;controls.dampingFactor=.12;controls.autoRotateSpeed=.8
 function spin(v){controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
-function select(i,instant=false,focus=null){leave();readyItem=null;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
+function select(i,instant=false,focus=null,openKey=null){leave();readyItem=null;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
 let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):Math.max(1,(i?1.39:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
-move={item:instant?null:focus?.key,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
+move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}
 window.onresize=resize;resize()
 buttons.forEach((b,i)=>b.onclick=()=>select(i))
