@@ -22,8 +22,8 @@ export function newRun(){return {phase:'ready',clock:0,light:0,t:0,x:0,v:0,gear:
 export function step(s,dt){
  s.clock+=dt
  if(s.phase==='staging'){
-  // three ambers half a second apart, then green
-  s.light=Math.min(4,1+Math.floor(s.clock/.5))
+  // a three-second countdown, one amber per second, then green
+  s.light=Math.min(4,1+Math.floor(s.clock))
   if(s.light===4){s.phase='run';s.t=0}
  }
  const free=s.phase==='ready'||s.phase==='staging'
@@ -167,7 +167,12 @@ export function draw(a,w,h,s,best){
  // prompts
  a.textAlign='center'
  const banner=(title,sub)=>{a.fillStyle='#070b12d9';a.fillRect(w*.2,h*.25,w*.6,h*.22);a.fillStyle='#fff';a.font='800 '+h*.065+'px Arial';a.fillText(title,w/2,h*.33);a.fillStyle='#c7d3e3';a.font='600 '+h*.03+'px Arial';a.fillText(sub,w/2,h*.41)}
- if(s.phase==='ready')banner('Quarter Mile','Press Enter or tap Start to stage, then go on green')
+ if(s.phase==='staging'){
+  a.fillStyle='#070b12d9';a.beginPath();a.arc(w/2,h*.34,h*.13,0,7);a.fill()
+  a.fillStyle='#ffb020';a.font='800 '+h*.17+'px Arial';a.textBaseline='middle';a.fillText(Math.max(1,3-Math.floor(s.clock)),w/2,h*.35)
+  a.fillStyle='#c7d3e3';a.font='600 '+h*.03+'px Arial';a.fillText('Go on green',w/2,h*.52);a.textBaseline='alphabetic'
+ }
+ if(s.phase==='run'&&s.t<.8){a.fillStyle='#2ee36b';a.font='800 '+h*.15+'px Arial';a.fillText('GO',w/2,h*.4)}
  if(s.phase==='done'&&s.v<1){
   const r=s.result
   banner(r.time.toFixed(3)+' s  @  '+r.mph.toFixed(1)+' mph','Reaction '+(r.reaction??0).toFixed(3)+' s   ·   '+r.shifts+' shifts   ·   Press Enter to run again')
@@ -195,8 +200,8 @@ export function openGame(){
 </style>
 <div class=bar><span>Quarter Mile · Audi RS6 Avant</span><button aria-label="Close game">×</button></div>
 <canvas width=1280 height=720 aria-label="Quarter mile drag race"></canvas>
-<div class=foot><span class=keys><kbd>→</kbd>Gas</span><span class=keys><kbd>←</kbd>Brake</span><span class=keys><kbd>↑</kbd>Upshift</span><span class=keys><kbd>↓</kbd>Downshift</span><span class=keys><kbd>Enter</kbd>Start / restart</span><span class=keys>Redline 7,000 rpm</span>
-<div class=pads><button data-k=ArrowLeft>Brake</button><button data-k=ArrowDown>Shift −</button><button data-k=Enter>Start</button><button data-k=ArrowUp>Shift +</button><button data-k=ArrowRight>Gas</button></div></div>`
+<div class=foot><span class=keys><kbd>→</kbd>Gas</span><span class=keys><kbd>←</kbd>Brake</span><span class=keys><kbd>↑</kbd>Upshift</span><span class=keys><kbd>↓</kbd>Downshift</span><span class=keys><kbd>Enter</kbd>Restart</span><span class=keys>Redline 7,000 rpm</span>
+<div class=pads><button data-k=ArrowLeft>Brake</button><button data-k=ArrowDown>Shift −</button><button data-k=Enter>Restart</button><button data-k=ArrowUp>Shift +</button><button data-k=ArrowRight>Gas</button></div></div>`
   document.body.append(dialog)
   dialog.querySelector('.bar button').onclick=()=>dialog.close()
   dialog.addEventListener('close',()=>{cancelAnimationFrame(frameId);held.clear()})
@@ -205,7 +210,7 @@ export function openGame(){
    if(down&&!held.has(k)){
     if(k==='ArrowUp')shift(state,1)
     if(k==='ArrowDown')shift(state,-1)
-    if(k==='Enter'){if(state.phase==='ready'){state.phase='staging';state.clock=0}else if(state.phase==='done'||state.phase==='run')state=newRun()}
+    if(k==='Enter'){state=newRun();state.phase='staging'}
    }
    down?held.add(k):held.delete(k)
    return true
@@ -217,7 +222,7 @@ export function openGame(){
    for(const up of ['pointerup','pointercancel','pointerleave'])b.addEventListener(up,()=>press(b.dataset.k,false))
   }
  }
- state=newRun();last=performance.now()
+ state=newRun();state.phase='staging';last=performance.now() // the countdown starts as soon as the game opens
  dialog.showModal()
  const a=dialog.querySelector('canvas').getContext('2d')
  const tick=now=>{

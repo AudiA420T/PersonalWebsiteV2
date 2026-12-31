@@ -338,7 +338,7 @@ for(let i=0;i<4;i++){ // four tires on the top row only: the lower bays hold sea
 let y=2.324,u=x+(i-1.5)*.4
 cyl(left,tyre,u,y,.648,.366,.279,'x')
 for(let k of [-1,1])ring(left,black,u+k*.068,y,.648,.366,.006,'x')
-if(x>2){ // the right-hand rack's tires are mounted on five-spoke alloy wheels
+if(x<2){ // the left-hand rack's tires are mounted on five-spoke alloy wheels
  cyl(left,silver,u,y,.648,.232,.287,'x',40);cyl(left,dark,u,y,.648,.2,.291,'x',32)
  for(let k of [-1,1]){
   const face=u+k*.142
@@ -1051,12 +1051,10 @@ function showHint(e){
  if(!key){clearHint();return}
  setHalo(key)
  canvas.style.cursor='pointer'
+ if(key==='laptop'){hint.hidden=true;return} // an easter egg: it highlights, with no tooltip
  if(key==='poster'){
   hint.querySelector('span').textContent='Emergency Information'
   hint.querySelector('small').textContent='Click to view contact links'
- }else if(key==='laptop'){
-  hint.querySelector('span').textContent='Quarter Mile'
-  hint.querySelector('small').textContent='Click to race the RS6'
  }else if(key.startsWith('locker')){
   hint.querySelector('span').textContent='Locker'
   hint.querySelector('small').textContent=lockers[+key.slice(6)].target?'Click to close':'Click to open'
