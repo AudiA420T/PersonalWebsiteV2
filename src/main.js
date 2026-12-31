@@ -1190,4 +1190,4 @@ pump.stage(85)
 await nextPaint()
 frame(performance.now())
 }
-startWorkshop().catch(e=>{pump.fail('Could not load the workshop. Reload to try again.');console.error(e)})
+startWorkshop().then(()=>{if(location.search.includes('race'))openGame()}).catch(e=>{pump.fail('Could not load the workshop. Reload to try again.');console.error(e)})

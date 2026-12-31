@@ -117,7 +117,7 @@ function tach(a,cx,cy,R,s){
  if(s.rpm>6500){a.fillStyle=s.rpm>=REDLINE?'#ff3043':'#ffb020';a.beginPath();a.arc(cx,cy-R*.4,R*.09,0,7);a.fill()}
 }
 
-export function draw(a,w,h,s,best){
+export function draw(a,w,h,s,best,touch){
  const horizon=h*.56,ground=h*.74
  let g=a.createLinearGradient(0,0,0,horizon);g.addColorStop(0,'#0a1222');g.addColorStop(1,'#31466a')
  a.fillStyle=g;a.fillRect(0,0,w,horizon)
@@ -152,12 +152,13 @@ export function draw(a,w,h,s,best){
  car(a,carX,ground+h*.03,h/520,s.x/WHEEL)
  // dials
  const R=Math.min(w*.11,h*.2)
- tach(a,w-R*1.35,h-R*1.3,R,s)
+ const dx=touch?w*.1:0 // on a phone the dials sit clear of the gas pedal
+ tach(a,w-R*1.35-dx,h-R*1.3,R,s)
  a.textAlign='center';a.textBaseline='middle'
- a.fillStyle='#070b12e6';a.fillRect(w-R*3.9,h-R*1.9,R*1.25,R*1.5)
- a.fillStyle='#9fb0c4';a.font='600 '+R*.15+'px Arial';a.fillText('GEAR',w-R*3.275,h-R*1.68)
- a.fillStyle=s.shift>0?'#ffb020':'#fff';a.font='800 '+R*.8+'px Arial';a.fillText(s.gear,w-R*3.275,h-R*1.08)
- a.fillStyle='#dfe7f1';a.font='700 '+R*.2+'px Arial';a.fillText(Math.round(s.v*2.23694)+' mph',w-R*3.275,h-R*.56)
+ a.fillStyle='#070b12e6';a.fillRect(w-R*3.9-dx,h-R*1.9,R*1.25,R*1.5)
+ a.fillStyle='#9fb0c4';a.font='600 '+R*.15+'px Arial';a.fillText('GEAR',w-R*3.275-dx,h-R*1.68)
+ a.fillStyle=s.shift>0?'#ffb020':'#fff';a.font='800 '+R*.8+'px Arial';a.fillText(s.gear,w-R*3.275-dx,h-R*1.08)
+ a.fillStyle='#dfe7f1';a.font='700 '+R*.2+'px Arial';a.fillText(Math.round(s.v*2.23694)+' mph',w-R*3.275-dx,h-R*.56)
  // run clock and progress
  a.textAlign='left';a.fillStyle='#fff';a.font='800 '+h*.07+'px Arial'
  a.fillText((s.result?s.result.time:s.t).toFixed(3)+' s',w*.04,h*.1)
@@ -175,7 +176,7 @@ export function draw(a,w,h,s,best){
  if(s.phase==='run'&&s.t<.8){a.fillStyle='#2ee36b';a.font='800 '+h*.15+'px Arial';a.fillText('GO',w/2,h*.4)}
  if(s.phase==='done'&&s.v<1){
   const r=s.result
-  banner(r.time.toFixed(3)+' s  @  '+r.mph.toFixed(1)+' mph','Reaction '+(r.reaction??0).toFixed(3)+' s   ·   '+r.shifts+' shifts   ·   Press Enter to run again')
+  banner(r.time.toFixed(3)+' s  @  '+r.mph.toFixed(1)+' mph','Reaction '+(r.reaction??0).toFixed(3)+' s   ·   '+r.shifts+' shifts   ·   '+(touch?'Tap Restart':'Press Enter')+' to run again')
  }
 }
 
@@ -193,15 +194,33 @@ export function openGame(){
 #race .bar button{all:unset;cursor:pointer;width:32px;height:32px;text-align:center;border-radius:8px;border:1px solid #ffffff32;font-size:18px}
 #race .foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 14px;font:13px Arial;color:#c7d3e3}
 #race kbd{display:inline-block;min-width:22px;padding:3px 6px;margin-right:6px;border-radius:6px;border:1px solid #ffffff55;background:#172232;color:#fff;font:700 13px Arial;text-align:center}
-#race .pads{display:none;width:100%;justify-content:space-between;gap:8px}
-#race .pads button{all:unset;flex:1;padding:14px 0;text-align:center;border-radius:10px;border:1px solid #ffffff40;background:#172232;font:700 14px Arial;touch-action:none;user-select:none}
-#race .pads button:active{background:#2b3f5c}
-@media(pointer:coarse){#race .pads{display:flex}#race .keys{display:none}}
+#race .pads,#race .turn{display:none}
+#race .pads button{all:unset;position:absolute;box-sizing:border-box;text-align:center;border-radius:14px;border:1px solid #ffffff55;background:#172232cc;color:#fff;font:800 15px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
+#race .pads button:active,#race .pads button.on{background:#ff3043}
+@media(pointer:coarse){
+#race{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0}
+#race .bar{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;padding:0;z-index:2}#race .bar span,#race .foot .keys{display:none}
+#race .foot{padding:0}
+#race canvas{width:100%;height:100dvh;aspect-ratio:auto;object-fit:contain}
+#race .pads{display:block}
+#race .pads [data-k=ArrowUp]{left:max(14px,env(safe-area-inset-left));bottom:calc(16px + 27dvh);width:17vw;height:25dvh;line-height:25dvh}
+#race .pads [data-k=ArrowDown]{left:max(14px,env(safe-area-inset-left));bottom:14px;width:17vw;height:25dvh;line-height:25dvh}
+#race .pads [data-k=ArrowRight]{right:max(14px,env(safe-area-inset-right));bottom:14px;width:15vw;height:54dvh;line-height:54dvh;border-radius:18px 18px 10px 10px}
+#race .pads [data-k=Enter]{left:50%;transform:translateX(-50%);top:8px;padding:9px 16px;font-size:13px}
+}
+@media(pointer:coarse) and (orientation:portrait){
+#race canvas,#race .pads{display:none}
+#race .turn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:100dvh;padding:30px;text-align:center;font:700 20px Arial}
+#race .turn i{display:block;background:none;transform:none;margin:0;width:54px;height:92px;border:3px solid #fff;border-radius:10px;animation:raceTurn 1.8s ease-in-out infinite}
+#race .turn small{font:14px Arial;color:#c7d3e3}
+}
+@keyframes raceTurn{0%,25%{transform:none}65%,100%{transform:rotate(-90deg)}}
 </style>
 <div class=bar><span>Quarter Mile · Audi RS6 Avant</span><button aria-label="Close game">×</button></div>
 <canvas width=1280 height=720 aria-label="Quarter mile drag race"></canvas>
 <div class=foot><span class=keys><kbd>→</kbd>Gas</span><span class=keys><kbd>←</kbd>Brake</span><span class=keys><kbd>↑</kbd>Upshift</span><span class=keys><kbd>↓</kbd>Downshift</span><span class=keys><kbd>Enter</kbd>Restart</span><span class=keys>Redline 7,000 rpm</span>
-<div class=pads><button data-k=ArrowLeft>Brake</button><button data-k=ArrowDown>Shift −</button><button data-k=Enter>Restart</button><button data-k=ArrowUp>Shift +</button><button data-k=ArrowRight>Gas</button></div></div>`
+</div><div class=turn><i></i>Turn your phone sideways<small>The race plays in landscape</small></div>
+<div class=pads><button data-k=ArrowUp>▲ Shift up</button><button data-k=ArrowDown>▼ Shift down</button><button data-k=Enter>Restart</button><button data-k=ArrowRight>GAS</button></div>`
   document.body.append(dialog)
   dialog.querySelector('.bar button').onclick=()=>dialog.close()
   dialog.addEventListener('close',()=>{cancelAnimationFrame(frameId);held.clear()})
@@ -218,8 +237,8 @@ export function openGame(){
   dialog.addEventListener('keydown',e=>{if(press(e.key,true)){e.preventDefault();e.stopPropagation()}})
   dialog.addEventListener('keyup',e=>{if(press(e.key,false)){e.preventDefault();e.stopPropagation()}})
   for(const b of dialog.querySelectorAll('.pads button')){
-   b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k,true)})
-   for(const up of ['pointerup','pointercancel','pointerleave'])b.addEventListener(up,()=>press(b.dataset.k,false))
+   b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');press(b.dataset.k,true)})
+   for(const up of ['pointerup','pointercancel','pointerleave'])b.addEventListener(up,()=>{b.classList.remove('on');press(b.dataset.k,false)})
   }
  }
  state=newRun();state.phase='staging';last=performance.now() // the countdown starts as soon as the game opens
@@ -231,7 +250,9 @@ export function openGame(){
   state.gas=held.has('ArrowRight');state.brake=held.has('ArrowLeft')
   for(let n=0;n<4;n++)step(state,dt/4)
   if(state.result&&(best===null||state.result.time<best))best=state.result.time
-  draw(a,1280,720,state,best)
+  const touch=matchMedia('(pointer:coarse)').matches
+  if(touch&&state.phase==='staging'&&matchMedia('(orientation:portrait)').matches)state.clock=0 // hold the countdown until the phone is turned
+  draw(a,1280,720,state,best,touch)
  }
  frameId=requestAnimationFrame(tick)
 }
