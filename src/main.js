@@ -12,6 +12,7 @@ import logoSkully from './assets/stickers/skully.jpeg'
 import logoAdt from './assets/stickers/adt.png'
 import logoLiquiMoly from './assets/stickers/liquimoly.png'
 import lockerPhoto from './assets/locker/photo.jpeg'
+import {openGame,newRun,draw as drawRace} from './game.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -336,7 +337,16 @@ for(let y of [.133,1.028,1.933,2.799])box(left,dark,x,y,.65,1.755,.076,.816)
 for(let i=0;i<4;i++){ // four tires on the top row only: the lower bays hold seats (left rack) and parts and wash gear (right rack)
 let y=2.324,u=x+(i-1.5)*.4
 cyl(left,tyre,u,y,.648,.366,.279,'x')
-for(let k of [-1,1])ring(left,black,u+k*.068,y,.648,.366,.006,'x')}
+for(let k of [-1,1])ring(left,black,u+k*.068,y,.648,.366,.006,'x')
+if(x>2){ // the right-hand rack's tires are mounted on five-spoke alloy wheels
+ cyl(left,silver,u,y,.648,.232,.287,'x',40);cyl(left,dark,u,y,.648,.2,.291,'x',32)
+ for(let k of [-1,1]){
+  const face=u+k*.142
+  for(let n=0;n<5;n++){const t=n*pi*.4+.3;rod(left,silver,[face,y,.648],[face,y+Math.sin(t)*.215,.648+Math.cos(t)*.215],.024)}
+  cyl(left,silver,face,y,.648,.062,.016,'x',20);cyl(left,red,face+k*.006,y,.648,.03,.008,'x',16)
+  ring(left,silver,face,y,.648,.222,.013,'x')
+ }
+}}
 pool(left,x,.75,2.824,2.26)}
 // drum label: the Liqui Moly logo wrapped round the front of each drum
 const drumLogo=new Image();drumLogo.src=logoLiquiMoly;await drumLogo.decode()
@@ -352,6 +362,15 @@ function printFace(g,x,y,z,w,h,draw){
 function place(p,x,y,z,angle=0){let g=grp(p);g.position.set(x,y,z);g.rotation.y=angle;return g}
 function rod(g,m,a,b,r){let v=V(...b).sub(V(...a)),c=V(...a).addScaledVector(v,.5),o=cyl(g,m,...c.toArray(),r,v.length(),'y',14);o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o}
 const exhibits=new T.Group(),exhibitsRight=new T.Group() // interactive props on the left and right walls, kept out of the merged wall meshes
+// open laptop on the red-top toolbox, showing the drag-racing game it opens
+{
+ const lap=place(exhibitsRight,1.4,1.347,.66,.18);lap.userData.item='laptop'
+ box(lap,steel,0,.009,0,.38,.018,.26,.006);box(lap,black,0,.0185,-.03,.33,.002,.13);box(lap,dark,0,.0185,.085,.12,.002,.065)
+ const lid=place(lap,0,.018,-.128);lid.rotation.x=-.3
+ box(lid,steel,0,.125,-.005,.38,.25,.01,.005);box(lid,black,0,.125,.0005,.366,.236,.002)
+ const run=newRun();Object.assign(run,{phase:'run',x:188,v:53,gear:4,rpm:6350,t:7.412,light:4})
+ mesh(lid,new T.PlaneGeometry(.35,.197),flat(0xffffff,{map:tex(1024,576,a=>drawRace(a,1024,576,run,null))}),0,.128,.002)
+}
 for(let i=0;i<2;i++){
  let g=place(exhibits,-3.58+i*.81,2.337,.317)
  g.userData.item=i?'maryland':'diploma'
@@ -603,7 +622,7 @@ cyl(desk,silver,-.682,.078,.184,.081,.123);for(let y of [.024,.143])cyl(desk,blu
 // right-hand rack, middle bay: aftermarket parts
 {
  const stainless=mat(0xd6dade,.92,.16),alu=mat(0xb4bbc2,.78,.36),core=mat(0x2a2f36,.6,.5)
- const parts=place(left,2.94,1.066,.65)
+ const parts=place(exhibits,2.94,1.066,.65);parts.userData.item='parts' // the Projects section
  // two downpipes: mandrel-bent stainless tube, high-flow cat, flanges at both ends
  for(const [x,z,turn] of [[-.5,.03,.06],[-.46,-.24,-.08]]){
   const d=place(parts,x,0,z,turn)
@@ -832,10 +851,10 @@ function positionPosterLinks(){
 }
 
 const views=[[9.55,6.15,12.91,0,.38,0],[3.18,1.51,5.51,0,.764,.5],[6.95,1.18,.01,0,.77,0],[-3.58,1.62,-5.68,0,.767,-.55],[.16,7.78,.001,0,.47,0],[.32,1.208,.012,.17,.933,.75]]
-views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.15,1.31,-1.01,-3.17,1.025,-1.14])
+views.push([-.1,2.03,3.34,-3.47,1.82,3.175],[-1.1,1.62,-2.78,-3.17,1.3,-2.94],[-1.24,1.875,1.52,-3.15,1.29,1.26],[-1.15,1.31,-1.01,-3.17,1.025,-1.14])
 const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
 // a tab flies to its area and then opens that area's panel, the same as clicking an item there
-topics.forEach((b,j)=>b.onclick=()=>select(j+6,false,null,['diploma','solder','seat'][j]))
+topics.forEach((b,j)=>b.onclick=()=>select(j+6,false,null,['diploma','parts','scope','seat'][j]))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}
 $('#contact').onclick=()=>contact($('#links').hidden)
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#topics'))contact(false)})
@@ -843,12 +862,12 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!detail.open){if(!$(
 // Detail panels. The wording and order follow the personal site: Experience then Education, Projects, Hobbies.
 // Each entry is [name, subtitle, body, link]; a body may be a list of bullet points, and an entry with only a name is a section heading.
 const career=[
- ['Bear Flag Robotics','Staff Product Manager (01/2023 - Present)',['Bear Flag aims to reduce the cost of growing food while increasing global food production']],
- ['Rivian','Sr. Product Manager (04/2021 - 12/2022)',['Keeping the world adventurous']],
- ['Zipcar','Product Manager, Telematics & Core Platform (03/2019 - 03/2021)',['Deployed new hardware that enables instant trips. This hardware allows for increased revenue and lower vehicle operations costs through a reduction in complexity and improved member experience.','Migrated all Zipcar vehicles to a new technology platform. The Platform team oversaw architectural decisions and built various tools and components to serve our external customers and internal stakeholders.','Given the Zipcar Value Award of the year for "Delivering Results". This award is chosen by leadership to recognize an individual who has created enduring value through profits and growth.']],
- ['Avis Budget Group (includes Zipcar)','Connected Car (03/2017 - 03/2019)',['Developed the first-ever internal mobile application for the Avis Field Team with an NPS score of 83. This app has driven $5M of annual cost savings by streamlining manual tasks.','Built multiple backend products that combined connected vehicle data to automate the rental experience. Savings to date are $15M and growing.']],
- ['SKULLY Helmets','Product Manager (06/2015 - 08/2016)',['Product Manager for the first ever HUD connected Motorcycle Helmet, the SKULLY AR-1. It overlays driving directions, incoming call data, and other important information to the customer.','Managed everything from creating customer personas to ongoing product & agile software activities - user stories, wireframing, sprint planning, backlog, design, & testing.']],
- ['ADT Security','Product Manager (09/2013 - 06/2015)',['Product Manager for the first ever ADT-created mobile application, now known as ADT Go. This product is used around the world by thousands of families to protect their loved ones.','Worked on partnerships with Nest, Ring, August, and other home automation partners.','Other projects included an energy saving algorithm for ADT Pulse customers and data analytics on home events to create customized events.']]
+ ['Bear Flag Robotics / John Deere (01/2023 - Present)','Group Product Manager, Orchard Autonomy (Promoted from Staff PM 01/2026)',['Launched a retrofit Autonomy system, installed on John Deere tractors. The system uses Lidar & Cameras, along with redundant safety systems, to do airblast spraying in Orchards.','Manage a team of two product managers, focused on Core Autonomy Software & Commercialization.','Built the first ever Multi-Machine autonomous solution at John Deere, allowing up to six machines to be operated by one operator.','Enhanced Operations Center, John Deere’s mobile application, to plan autonomous routes and execute jobs on the farm. Mobile first is an entirely new way of working for our customers.','Conducted 20+ real pilots with customers in their fields to continually improve our product and ensure it can work in their operations']],
+ ['Rivian (04/2021 - 12/2022)','Staff Product Manager, Service Platform (Promoted From Sr. PM)',['Created a vision for the future of vehicle service at Rivian, where feeding in past service history from the factory and field service could lead to predicting and solving customers’ issues more quickly.','Built the Vehicle Service Platform at Rivian, ServiceOS, for web and mobile. This system gave customers, service advisors, and technicians access to service performed, work materials, and billing & payments.','Implemented the Containment system for Rivian, capable of putting factory containments or Safety Recalls in place for production vehicles.','Expanded the system to support 3 global markets and all 3 models of Rivian vehicles at the time.']],
+ ['Zipcar (03/2019 - 03/2021)','Product Manager, Telematics & Core Platform',['Deployed new hardware that enables instant trips. This hardware allows for increased revenue and lower vehicle operations costs through a reduction in complexity and improved member experience','Led the Platform team through a complete 0-1 rebuild of our systems. This enabled us to build new products and services for our customers and led to the spinoff of Flexcar','Given the Zipcar Value Award of the year for "Delivering Results". This award is chosen by leadership to recognize an individual who has created enduring value through profits and growth.']],
+ ['Avis Budget Group - partnered with Zipcar (03/2017 - 03/2019)','Product Manager, Connected Car',['Pitched and built the Avis QuickPass system, available at 63 airport locations to help customers skip the line and get to their destination','Developed the first-ever internal mobile application for the Avis Field Team with an NPS score of 83. This app has driven $5M of annual cost savings by streamlining manual tasks','Built multiple backend products that combined connected vehicle data to automate the rental experience. Savings to date are $15M and growing']],
+ ['SKULLY Helmets (06/2015 - 08/2016)','Product Manager',['Conducted extensive product discovery and research with current and potential customers. This led to a next-generation experience utilizing a Head-Up Display to give customers the information they need at a glance.','Led a team of six engineers for the iOS/Android mobile applications, Android helmet application, and helmet firmware']],
+ ['ADT Security','Product Manager',['Created the first ever ADT created mobile application, ADT Canopy, from concept to app store release. This application is now a leading product for ADT known as “ADT Go.”','Helped create the LG Smart Security device; product awarded a best Home Automation product of 2017 by PCMag.','Worked on partnerships with Nest, Ring, August, and other home automation companies']]
 ]
 const education=[
  ['Arizona State University','Student (2020 - 2022)',['Masters Degree, Computer Science']],
@@ -870,17 +889,18 @@ const hobbies=[
  ['Motorcycles','','Working on anything with an engine'],
  ['Sailing','','ASA 101, 103, 104 Certified']
 ]
-const familyStory=[2,'Personal Life','Born in NJ, Clint has lived in San Francisco since 2014. He lives with his wife and 3 kids (under 3 years old!)',[]]
+const familyStory=[3,'Personal Life','Born in NJ, Clint has lived in San Francisco since 2014. He lives with his wife and 3 kids (under 3 years old!)',[]]
 const stories={
  companies:[0,'Experience','',experience],
  truck:[0,'Experience','',experience],
  tractor:[0,'Experience','',experience],
  diploma:[0,'Experience','',experience],
  maryland:[0,'Experience','',experience],
- scope:[1,'Projects','',[...audiProjects,...espProjects,
-  ['Apartment solar','10 kWh battery · ESP32','I built a hybrid solar setup for my apartment. An ESP32 reads the battery cells over the CAN bus and displays the readings on a dashboard.']]],
- board:[1,'Projects','',[...espProjects,...audiProjects]],
- solder:[1,'Projects','',[...audiProjects,...espProjects]],
+ parts:[1,'Projects','',[...audiProjects,...espProjects,
+  ['Apartment Solar Project','','I wanted to learn more about solar and was tired of my PGE bill, so I set up a hybrid system in my apartment with a 10kwh battery. I used an ESP32 to read all CAN information from the battery cells and display that information on a dashboard. Final piece will be sending that information back to my inverter for more precise control.']]],
+ scope:[2,'Hobbies','',hobbies],
+ board:[2,'Hobbies','',hobbies],
+ solder:[2,'Hobbies','',hobbies],
  seat:familyStory,
  rocker:familyStory
 }
@@ -995,7 +1015,7 @@ function haloBuild(root,outside=false){
 }
 let haloOn=null
 function setHalo(key){
- const group=key==null?null:key==='poster'||key==='cabin'||key.startsWith('locker')?key:stories[key][0]
+ const group=key==null?null:key==='poster'||key==='cabin'||key==='laptop'||key.startsWith('locker')?key:stories[key][0]
  if(group===haloOn)return
  if(haloOn!==null)haloShells.get(haloOn).forEach(o=>o.visible=false)
  haloOn=group;dirty=true // the scene only redraws on demand
@@ -1017,6 +1037,7 @@ const itemCameras={
  scope:[-2.13,1.53,1.82,-3.19,1.315,1.742],
  board:[-2.61,1.51,1.24,-3.045,1.164,1.196],
  solder:[-2.08,1.69,.839,-3.115,1.256,.714],
+ parts:[-1.1,1.62,-2.78,-3.17,1.3,-2.94],
  seat:[-1.68,1.548,-.756,-3.128,1.407,-.756],
  rocker:[-1.55,.745,-.753,-3.115,.537,-.753]
 }
@@ -1033,6 +1054,9 @@ function showHint(e){
  if(key==='poster'){
   hint.querySelector('span').textContent='Emergency Information'
   hint.querySelector('small').textContent='Click to view contact links'
+ }else if(key==='laptop'){
+  hint.querySelector('span').textContent='Quarter Mile'
+  hint.querySelector('small').textContent='Click to race the RS6'
  }else if(key.startsWith('locker')){
   hint.querySelector('span').textContent='Locker'
   hint.querySelector('small').textContent=lockers[+key.slice(6)].target?'Click to close':'Click to open'
@@ -1052,7 +1076,7 @@ function openItem(key){
  readyItem=null
  clearHint();contact(false);spin(false)
  const [index,title,text]=stories[key]
- $('#category').textContent=index===2?'Clint Masterson':topics[index].textContent
+ $('#category').textContent=index===3?'Clint Masterson':topics[index].textContent
  $('#itemName').textContent=title
  $('#itemStory').textContent=text;$('#itemStory').hidden=!text
  const list=$('#itemList')
@@ -1093,6 +1117,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!start?.key||start.id!==e.pointerId||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>5)return
  if(pick(e)!==start.key)return
  if(start.key==='poster')openPoster()
+ else if(start.key==='laptop'){clearHint();spin(false);openGame()}
  else if(start.key.startsWith('locker')){
   // opening a locker flies the camera in to face it; closing it returns to the shop view, like closing a details panel
   const l=lockers[+start.key.slice(6)];l.target=l.target?0:1;dirty=true;hoverPoint=e
@@ -1112,7 +1137,7 @@ window.addEventListener('blur',leave)
 canvas.tabIndex=0
 canvas.setAttribute('aria-label','Interactive workshop. Use the topic buttons to focus a section and press Enter on the scene for details. Click the car to sit in the cabin.')
 canvas.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&view>=6&&!move&&!readyItem)inspect(focusView?.key||['diploma','solder','seat'][view-6],focusView?.pose[5]<-1.1?2:0)
+ if(e.key==='Enter'&&view>=6&&!move&&!readyItem)inspect(focusView?.key||['diploma','parts','scope','seat'][view-6],focusView?.pose[5]<-1.1?2:0)
 })
 let view=0,move,dirty=true,buttons=[...document.querySelectorAll('nav button')]
 controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;controls.enableDamping=true;controls.dampingFactor=.12;controls.autoRotateSpeed=.8

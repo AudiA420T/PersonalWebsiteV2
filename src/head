@@ -84,7 +84,7 @@ const pump=(()=>{
 @media(max-width:960px){#topics{top:105px}#topics button{padding:0 9px;font-size:11px}#topics{max-width:99vw}aside{left:auto;top:4vh}.credits{top:auto;bottom:11vh;right:2vw;left:auto;font-size:9px}header small{font-size:11px}}
 @media(max-width:600px){aside{top:12px;gap:2px}aside button{width:32px;height:32px;padding:4px}header{top:12px}#topics{top:93px}#topics button{font-size:10px;padding:0 6px}#topics{width:max-content}}
 </style>
-<section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Hobbies</button><button>Personal Life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
+<section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Projects</button><button>Hobbies</button><button>Personal Life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
 <div id=links hidden><strong>Clinton Masterson</strong><a href="mailto:clinton.masterson@gmail.com">clinton.masterson@gmail.com</a><a href="https://www.linkedin.com/in/clinton-masterson-94196531/" target=_blank rel=noopener>LinkedIn</a><a href="https://github.com/AudiA420T" target=_blank rel=noopener>GitHub</a></div></section>
 <style>
 #hint{position:fixed;z-index:9;pointer-events:none;padding:11px 14px;border-radius:10px;border:1px solid #ffffff38;background:#0b121df7;box-shadow:0 6px 22px #0006;font-size:14px;font-weight:700}
