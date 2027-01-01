@@ -41,7 +41,7 @@
 <ellipse cx="167" cy="302" rx="116" ry="10" fill="#030609" opacity=".76"/>
 <g fill="none"><use href="#hose" stroke="#020408" stroke-width="14"/><use href="#hose" stroke="#36465b" stroke-width="7"/><use id=hoseFlow href="#hose" stroke="#adbdcd" stroke-width="2.5"/>
 <path d="M289 100L265 71L240 63" stroke="url(#brushed)" stroke-width="10"/>
-<path d="M286 99l-15 5 4 27 17-3" stroke="#8797a8" stroke-width="6"/><path d="M282 95l12 40" stroke="#131920" stroke-width="19"/><path d="M279 93l5 20" stroke="#f62d40" stroke-width="22"/><path d="M289 129l4 12" stroke="url(#brushed)" stroke-width="13"/></g>
+<path d="M286 99l-15 5 4 27 17-3" stroke="#8797a8" stroke-width="6"/><g transform="rotate(-14 286 112)"><rect x="278" y="94" width="19" height="44" rx="6" fill="#131920"/><rect x="272" y="86" width="25" height="30" rx="8" fill="url(#redBody)" stroke="#610b1e" stroke-width="1"/><path d="M278 92v18" stroke="#ff8a85" stroke-width="1.8" stroke-linecap="round"/></g><path d="M289 129l4 12" stroke="url(#brushed)" stroke-width="13"/></g>
 <path d="M85 292V84Q85 38 129 38H187Q231 38 231 84V292Z" fill="url(#redBody)" stroke="#610b1e" stroke-width="2"/>
 <path d="M91 113V83Q91 43 130 43H187Q211 43 220 62" stroke="#ff8a85" stroke-width="2" fill="none"/>
 <rect x="96" y="60" width="124" height="119" rx="18" fill="url(#brushed)"/>

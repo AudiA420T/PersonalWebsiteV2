@@ -202,67 +202,65 @@ function shopWindows(g,x,y,w,h){
 for(let s of sg)shopWindows(front,1.946*s,2.48,3.15,.943)
 shopWindows(right,2.22,2.482,3.39,.943)
 box(front,black,0,1.136,.255,3.56,.905,.14,.04)
-// wall in front of the car: an old-time painted shop sign beside the Audi rings
+// wall in front of the car: a weathered painted-steel shop sign beside the Audi rings
 {
- const oxblood='#7d1d17',navy='#1c2a3a',cream='#efe1bf'
+ const plate='#262b32',bare='#8a929b',paint='#e6e2d8',signRed='#c2202b',hazard='#e0a91b'
  const sign=tex(1024,512,(a,W,H)=>{
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
-  a.beginPath();a.roundRect(4,4,W-8,H-8,34);a.clip()
-  a.fillStyle=cream;a.fillRect(0,0,W,H)
-  // sunburst behind the lettering
-  a.save();a.translate(W/2,H*.56);a.fillStyle='rgba(196,150,74,.2)'
-  for(let n=0;n<28;n++){a.rotate(Math.PI*2/28);a.beginPath();a.moveTo(0,0);a.lineTo(-22,-700);a.lineTo(22,-700);a.fill()}
+  a.beginPath();a.roundRect(4,4,W-8,H-8,14);a.clip()
+  // dark painted plate with a faint brushed grain
+  const base=a.createLinearGradient(0,0,0,H);base.addColorStop(0,'#30363e');base.addColorStop(1,'#1c2026')
+  a.fillStyle=base;a.fillRect(0,0,W,H)
+  for(let n=0;n<260;n++){a.fillStyle=`rgba(255,255,255,${rnd()*.035})`;a.fillRect(0,rnd()*H,W,1)}
+  // hazard stripe along the top, red trade band along the bottom
+  a.save();a.beginPath();a.rect(30,30,W-60,30);a.clip();a.fillStyle=hazard;a.fillRect(0,0,W,H);a.fillStyle='#15181c'
+  for(let x=-60;x<W+60;x+=56){a.beginPath();a.moveTo(x,60);a.lineTo(x+30,30);a.lineTo(x+58,30);a.lineTo(x+28,60);a.fill()}
   a.restore()
-  // borders
-  a.lineWidth=16;a.strokeStyle=oxblood;a.beginPath();a.roundRect(18,18,W-36,H-36,24);a.stroke()
-  a.lineWidth=3;a.strokeStyle=navy;a.beginPath();a.roundRect(38,38,W-76,H-76,14);a.stroke()
-  // "CLINT'S" on an arch
-  a.font='bold 118px Georgia, "Times New Roman", serif';a.textAlign='center';a.textBaseline='alphabetic'
-  const word="CLINT'S",R=760,gap=10,widths=[...word].map(c=>a.measureText(c).width+gap),total=widths.reduce((p,c)=>p+c,0)
-  for(const [dx,dy,col] of [[5,5,navy],[0,0,oxblood]]){
-   let at=-total/2
-   for(let n=0;n<word.length;n++){
-    const ang=(at+widths[n]/2)/R
-    a.save();a.translate(W/2+dx+R*Math.sin(ang),172+dy+R*(1-Math.cos(ang)));a.rotate(ang);a.fillStyle=col;a.fillText(word[n],0,0);a.restore()
-    at+=widths[n]
-   }
-  }
-  // "SHOP" in block capitals with a drop shadow and an inline
-  a.font='900 176px Georgia, "Times New Roman", serif'
-  a.fillStyle=oxblood;a.fillText('SHOP',W/2+7,352+7)
-  a.fillStyle=navy;a.fillText('SHOP',W/2,352)
-  a.lineWidth=3;a.strokeStyle=cream;a.strokeText('SHOP',W/2-2,352-2)
-  // ribbon with the trade line
-  a.fillStyle=oxblood;a.beginPath();a.moveTo(230,392);a.lineTo(794,392);a.lineTo(822,424);a.lineTo(794,456);a.lineTo(230,456);a.lineTo(202,424);a.closePath();a.fill()
-  a.fillStyle=cream;a.font='bold 34px Georgia, "Times New Roman", serif';a.fillText('SERVICE  \u2022  PARTS  \u2022  TUNING',W/2,436)
-  // emblems either side: a gear with crossed wrenches
+  a.fillStyle=signRed;a.fillRect(30,H-92,W-60,62)
+  a.textAlign='center';a.textBaseline='alphabetic'
+  a.fillStyle=paint;a.font='900 34px "Arial Black", Impact, Arial, sans-serif';a.letterSpacing='6px'
+  a.fillText('SERVICE  \u2022  PARTS  \u2022  TUNING',W/2,H-49)
+  // lettering: straight block capitals
+  a.letterSpacing='16px';a.font='900 104px "Arial Black", Impact, Arial, sans-serif'
+  a.fillStyle='#0d0f12';a.fillText("CLINT'S",W/2+5,186+5);a.fillStyle=paint;a.fillText("CLINT'S",W/2,186)
+  a.letterSpacing='6px';a.font='900 172px "Arial Black", Impact, Arial, sans-serif'
+  a.fillStyle='#0d0f12';a.fillText('SHOP',W/2+7,368+7);a.fillStyle=signRed;a.fillText('SHOP',W/2,368)
+  a.lineWidth=3;a.strokeStyle=paint;a.strokeText('SHOP',W/2,368)
+  a.letterSpacing='0px'
+  // emblems either side: a gear with crossed wrenches, in bare steel
   const spanner=len=>{a.fillRect(-9,-len/2+16,18,len-32)
    a.beginPath();a.arc(0,-len/2+10,24,0,Math.PI*2);a.arc(0,-len/2+10,11,0,Math.PI*2,true);a.fill()
    a.beginPath();a.arc(0,len/2-10,26,0,Math.PI*2);a.fill()
-   a.save();a.fillStyle=cream;a.fillRect(-10,len/2-12,20,34);a.restore()}
+   a.save();a.fillStyle=plate;a.fillRect(-10,len/2-12,20,34);a.restore()}
   for(const side of [-1,1]){
-   a.save();a.translate(W/2+side*372,300)
-   a.fillStyle=navy
-   for(let n=0;n<12;n++){a.save();a.rotate(n*Math.PI/6);a.fillRect(-11,-74,22,24);a.restore()}
-   a.beginPath();a.arc(0,0,58,0,Math.PI*2);a.fill()
-   a.fillStyle=cream;a.beginPath();a.arc(0,0,44,0,Math.PI*2);a.fill()
-   a.fillStyle=oxblood
-   for(const turn of [-.7,.7]){a.save();a.rotate(turn);spanner(170);a.restore()}
+   a.save();a.translate(W/2+side*408,262)
+   a.fillStyle=bare
+   for(let n=0;n<12;n++){a.save();a.rotate(n*Math.PI/6);a.fillRect(-10,-66,20,22);a.restore()}
+   a.beginPath();a.arc(0,0,52,0,Math.PI*2);a.fill()
+   a.fillStyle=plate;a.beginPath();a.arc(0,0,39,0,Math.PI*2);a.fill()
+   a.fillStyle=paint
+   for(const turn of [-.7,.7]){a.save();a.rotate(turn);spanner(150);a.restore()}
    a.restore()
   }
-  // five-point stars beside the arch
-  for(const side of [-1,1])for(const [dx,y,r] of [[316,130,17],[404,196,12]]){
-   a.fillStyle=oxblood;a.beginPath()
-   for(let n=0;n<10;n++){const q=n*Math.PI/5-Math.PI/2,k=n%2?r*.42:r;a.lineTo(W/2+side*dx+Math.cos(q)*k,y+Math.sin(q)*k)}
-   a.fill()
+  // wear: paint chipped off the lettering and bands, showing the plate underneath
+  for(let n=0;n<900;n++){const x=40+rnd()*(W-80),y=80+rnd()*(H-120),s=1+rnd()*rnd()*9
+   a.fillStyle=rnd()<.8?plate:'#3a4048';a.fillRect(x,y,s*(1+rnd()*2),s*.6)}
+  // frame and rivets, then rust running down from each rivet
+  a.lineWidth=10;a.strokeStyle=bare;a.beginPath();a.roundRect(14,14,W-28,H-28,10);a.stroke()
+  a.lineWidth=2;a.strokeStyle='#0d0f12';a.beginPath();a.roundRect(21,21,W-42,H-42,7);a.stroke()
+  const rivets=[];for(let x=60;x<W-40;x+=113)rivets.push([x,14],[x,H-14]);for(let y=98;y<H-60;y+=105)rivets.push([14,y],[W-14,y])
+  for(const [x,y] of rivets){
+   if(y<H-40){const len=40+rnd()*130,drip=a.createLinearGradient(0,y,0,y+len);drip.addColorStop(0,'rgba(134,72,28,.55)');drip.addColorStop(1,'rgba(134,72,28,0)')
+    a.fillStyle=drip;a.fillRect(x-3-rnd()*3,y,6+rnd()*7,len)}
+   a.fillStyle='#5b636c';a.beginPath();a.arc(x,y,7,0,Math.PI*2);a.fill();a.fillStyle='#c3cad1';a.beginPath();a.arc(x-1.5,y-1.5,3,0,Math.PI*2);a.fill()
   }
-  // age: darkened edges, rust specks and a few scratches
-  const edge=a.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);edge.addColorStop(0,'rgba(90,55,20,0)');edge.addColorStop(1,'rgba(90,55,20,.42)')
+  // grime towards the edges, rust specks and scratches
+  const edge=a.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);edge.addColorStop(0,'rgba(0,0,0,0)');edge.addColorStop(1,'rgba(0,0,0,.5)')
   a.fillStyle=edge;a.fillRect(0,0,W,H)
-  for(let n=0;n<420;n++){const nearEdge=rnd()<.6,x=nearEdge?(rnd()<.5?rnd()*70:W-rnd()*70):rnd()*W,y=nearEdge&&rnd()<.5?(rnd()<.5?rnd()*60:H-rnd()*60):rnd()*H
-   a.fillStyle=`rgba(${110+rnd()*40|0},${60+rnd()*25|0},30,${.12+rnd()*.3})`;a.beginPath();a.arc(x,y,1+rnd()*4,0,Math.PI*2);a.fill()}
-  a.strokeStyle='rgba(239,225,191,.5)';a.lineWidth=1.5
-  for(let n=0;n<14;n++){const x=rnd()*W,y=rnd()*H;a.beginPath();a.moveTo(x,y);a.lineTo(x+rnd()*90-45,y+rnd()*26-13);a.stroke()}
+  for(let n=0;n<520;n++){const nearEdge=rnd()<.6,x=nearEdge?(rnd()<.5?rnd()*90:W-rnd()*90):rnd()*W,y=nearEdge&&rnd()<.5?(rnd()<.5?rnd()*70:H-rnd()*70):rnd()*H
+   a.fillStyle=`rgba(${120+rnd()*50|0},${62+rnd()*30|0},24,${.15+rnd()*.4})`;a.beginPath();a.arc(x,y,1+rnd()*5,0,Math.PI*2);a.fill()}
+  a.lineWidth=1.3
+  for(let n=0;n<26;n++){const x=rnd()*W,y=rnd()*H;a.strokeStyle=`rgba(200,206,212,${.15+rnd()*.3})`;a.beginPath();a.moveTo(x,y);a.lineTo(x+rnd()*140-70,y+rnd()*30-15);a.stroke()}
  })
  box(front,steel,-.86,1.15,.328,1.62,.82,.008,.003)
  mesh(front,new T.PlaneGeometry(1.58,.79),flat(0xffffff,{map:sign,transparent:true}),-.86,1.15,.336)
