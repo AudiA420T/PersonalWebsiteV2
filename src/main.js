@@ -796,7 +796,7 @@ const contactRows=[
  ['LINKEDIN','Clinton Masterson'],
  ['GITHUB',new URL(entries[2].href).pathname.slice(1)]
 ]
-const signFace=printFace(poster,0,0,.05,signWidth,signHeight,(a,w,h)=>{
+const signFace=printFace(poster,0,0,.056,signWidth,signHeight,(a,w,h)=>{
  const red='#c42231',ink='#152031'
  a.fillStyle='#faf9f4';a.fillRect(0,0,w,h)
  a.fillStyle=red;a.fillRect(0,0,w,214)
@@ -816,6 +816,8 @@ const signFace=printFace(poster,0,0,.05,signWidth,signHeight,(a,w,h)=>{
  }
  a.fillStyle=red;a.fillRect(0,h-16,w,16)
 })
+// phones have coarse depth buffers: keep the printed face clear of its backing panel so the two never flicker
+Object.assign(signFace.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})
 const posterLinks=document.createElement('section')
 posterLinks.id='posterLinks'
 posterLinks.setAttribute('aria-label','Emergency Information — Clinton Masterson')
@@ -889,7 +891,7 @@ const hobbies=[
  ['Motorcycles','','Working on anything with an engine'],
  ['Sailing','','ASA 101, 103, 104 Certified']
 ]
-const familyStory=[3,'Personal Life','Born in NJ, Clint has lived in San Francisco since 2014. He lives with his wife and 3 kids (under 3 years old!)',[]]
+const familyStory=[3,'Personal Life','Clint was born in NJ and moved to San Francisco in 2014. He lives there with his wife and 3 kids (under 3 years old!)',[]]
 const stories={
  companies:[0,'Experience','',experience],
  truck:[0,'Experience','',experience],
@@ -1146,7 +1148,16 @@ function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(c
 let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):i?Math.max(1,1.39/camera.aspect):.87*Math.max(1,1.53/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}
+function resize(){
+ camera.aspect=innerWidth/innerHeight
+ // on phones the title and menu take the top and the help and credit lines the bottom: centre the scene in what is left
+ if(innerWidth<=960){
+  const bar=$('#topics').getBoundingClientRect(),head=document.querySelector('header').getBoundingClientRect()
+  const top=Math.max(head.bottom,bar.left>innerWidth*.1?bar.bottom:0),bottom=innerHeight-document.querySelector('footer').getBoundingClientRect().top
+  camera.setViewOffset(innerWidth,innerHeight,0,Math.round((bottom-top)/2-(innerHeight>innerWidth?innerHeight*.07:0)),innerWidth,innerHeight) // the room's floor slab reads lower than its true centre
+ }else camera.clearViewOffset()
+ camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);select(view,true,focusView)}
+if(matchMedia('(pointer:coarse)').matches)document.querySelector('footer').innerHTML='Drag to orbit &nbsp; · &nbsp; Pinch to zoom'
 window.onresize=resize;resize()
 // the shop turns slowly by default until the visitor drags, picks something or changes view (?still keeps it fixed, for tests)
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('still'))spin(true)

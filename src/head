@@ -4,7 +4,7 @@
 /* phone held sideways: the section menu stacks down the left edge, clear of the scene */
 @media(orientation:landscape) and (max-height:520px){#topics{flex-direction:column!important;left:max(10px,env(safe-area-inset-left))!important;top:auto!important;bottom:10px!important;transform:none!important;width:auto!important;max-width:none!important}#topics button{height:30px;text-align:left;padding:0 10px;font-size:11px}#topics #contact{border:0!important}#links{top:auto!important;bottom:0!important;right:auto!important;left:calc(100% + 8px)!important}}
 </style>
-<header><button id=home title="Back to the shop view" aria-label="Clint's Shop: back to the shop view"><i></i><h1>Clint's Shop</h1></button><small>Audi RS6 &nbsp; / &nbsp; 2024 Avant GT &nbsp; / &nbsp; Nogaro Blue</small></header>
+<header><button id=home title="Back to the shop view" aria-label="Clint's Shop: back to the shop view"><i></i><h1>Clint's Shop</h1></button><small>Audi RS6 &nbsp; / &nbsp; Nogaro Blue</small></header>
 <style>#home{all:unset;display:flex;align-items:center;gap:14px;cursor:pointer;pointer-events:auto;border-radius:8px}#home i{height:clamp(24px,2.7vw,45px);width:clamp(15px,1.7vw,28px);margin:0 4px 0 6px;flex:none;transform:skew(-16deg)}#home h1{margin:0 0 6px;font-size:clamp(30px,3.6vw,60px)}#home:hover h1{color:#fff;text-shadow:0 0 18px #ff304380,0 1px 6px #000}#home:focus-visible{outline:2px solid #fff;outline-offset:6px}</style>
 <aside>
 <button id=lights title="Running lights" aria-label="Running lights" aria-pressed=true><svg viewBox="0 0 24 24"><path d="M11 5Q25 6 21 15Q19 19 11 19Q8 12 11 5M2 7H7M2 12H6M2 17H7"/></svg></button>
@@ -84,7 +84,7 @@ const pump=(()=>{
 #topics #contact{color:#f6fbff;border-left:1px solid #ffffff24}
 #links{position:absolute;top:48px;right:0;background:#101824f7;border:1px solid #ffffff28;border-radius:12px;width:266px;box-shadow:0 10px 34px #0006;padding:14px}
 #links strong{display:block;padding:5px 9px 11px}#links a{display:block;padding:11px 9px;color:#dce9ff;text-decoration:none;font-size:13px;border-top:1px solid #ffffff19}#links a:hover{background:#25374e}#links a:after{content:'↗';float:right}
-@media(max-width:960px){#topics{top:105px}#topics button{padding:0 9px;font-size:11px}#topics{max-width:99vw}aside{left:auto;top:4vh}.credits{top:auto;bottom:11vh;right:2vw;left:auto;font-size:9px}header small{font-size:11px}}
+@media(max-width:960px){#topics{top:105px}#topics button{padding:0 9px;font-size:11px}#topics{max-width:99vw}aside{left:auto;top:4vh}.credits{top:auto;bottom:max(6px,env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px}footer{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 17px)}header small{font-size:11px}}
 @media(max-width:600px){aside{top:12px;gap:2px}aside button{width:32px;height:32px;padding:4px}header{top:12px}#topics{top:93px}#topics button{font-size:10px;padding:0 6px}#topics{width:max-content}}
 </style>
 <section id=topics aria-label="Explore Clint's Shop"><button>Work experience</button><button>Projects</button><button>Hobbies</button><button>Personal Life</button><button id=contact aria-expanded=false aria-controls=links>Contact</button>
