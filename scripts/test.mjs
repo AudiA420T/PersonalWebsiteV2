@@ -46,7 +46,7 @@ for (const [k, how] of [['diploma', '#closeDetail'], ['scope', '#inspectItem'], 
   else await js(`document.querySelector('${how}').click()`)
   await sleep(2400)
   await shot('claude-closed-' + k + '.png')
-  out['click ' + k] = {opened, closedWith: how, dialogAfter: await dialog(), pressedAfter: await js(`[...document.querySelectorAll('#topics button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.innerText).join()`), hoverCarAfter: await hover(...spots.car)}
+  out['click ' + k] = {opened, closedWith: how, dialogAfter: await dialog(), pressedAfter: await js(`[...document.querySelectorAll('#topics button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.innerText).join()`), backShown: await js(`!document.querySelector('#backShop').hidden`), backHides: (await js(`document.querySelector('#backShop').click()`), await sleep(2600), await js(`document.querySelector('#backShop').hidden`)), hoverCarAfter: await hover(...spots.car)}
 }
 await home(); await hover(...spots.car); await click(...spots.car); await sleep(2500)
 out.cabinHover = await hover(600, 400)

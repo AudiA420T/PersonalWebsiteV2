@@ -1092,7 +1092,7 @@ function openItem(key){
   if(link){let a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=linkText||'View on GitHub ↗';row.append(a)}
   list.append(row)
  }
- detail.showModal();detail.scrollTop=0;list.scrollTop=0
+ detail.showModal();detail.scrollTop=0;list.scrollTop=0;updateBack()
 }
 $('#closeDetail').onclick=()=>detail.close()
 detail.addEventListener('click',e=>{
@@ -1101,7 +1101,13 @@ detail.addEventListener('click',e=>{
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)detail.close()
 })
 $('#inspectItem').onclick=()=>detail.close()
-detail.addEventListener('close',()=>select(0))
+// closing a panel leaves the camera where it is, in the section; a Back to shop button takes the visitor out
+const backShop=document.createElement('button')
+backShop.id='backShop';backShop.textContent='Back to shop';backShop.hidden=true
+backShop.onclick=()=>select(0)
+document.body.append(backShop)
+function updateBack(){backShop.hidden=!(view>=6&&!detail.open&&!focusView?.poster)}
+detail.addEventListener('close',()=>{updateBack();hoverPoint=null})
 canvas.addEventListener('pointerdown',e=>{
  hoverPoint=null;clearHint()
  if(press||e.button!==0||!e.isPrimary){press=null;return}
@@ -1143,7 +1149,7 @@ let view=0,move,dirty=true,buttons=[...document.querySelectorAll('nav button')]
 controls.minDistance=.36;controls.maxDistance=34;controls.maxPolarAngle=pi*.493;controls.enableDamping=true;controls.dampingFactor=.12;controls.autoRotateSpeed=.8
 function releasePoster(){if(focusView?.poster){focusView=null;posterLinks.hidden=true}}
 function spin(v){if(v)releasePoster();controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
-function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;posterLinks.hidden=true;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
+function select(i,instant=false,focus=null,openKey=null){leave();queueMicrotask(updateBack);if(!focus)for(const l of lockers)l.target=0;readyItem=null;posterLinks.hidden=true;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
 // the opening shop view (i 0) sits a little closer than the framing that fits the whole room
 let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):i?Math.max(1,1.39/camera.aspect):.87*Math.max(1,(camera.aspect<1?.75:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
