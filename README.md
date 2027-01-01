@@ -5,7 +5,7 @@ The props in the shop lead to work experience, hobbies, personal life and contac
 
 ## Layout
 
-- `site/` is exactly what gets deployed. `site/index.html` is the whole site in one self-contained file.
+- `site/` is exactly what gets deployed: `site/index.html` (the page, scene and game in one file) and `site/images/` (project photos, loaded only when a panel shows them).
 - `src/main.js` is the scene and interaction code.
 - `src/head` is the page shell: styles, menus and the loading screen.
 - `src/assets/` holds the optimised car model, company logos, contact icons and the locker photo.

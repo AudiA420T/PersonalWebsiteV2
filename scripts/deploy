@@ -1,4 +1,4 @@
-# Upload site/index.html to the S3 bucket behind CloudFront.
+# Upload site/index.html and the photos in site/images to the S3 bucket behind CloudFront.
 #   BUCKET=my-bucket sh scripts/deploy
 #   BUCKET=my-bucket DISTRIBUTION_ID=E123ABC sh scripts/deploy   (also clears the CloudFront cache)
 #   SITE_KEY=default.html ...   if the site's root object is not index.html
@@ -10,5 +10,8 @@ KEY="${SITE_KEY:-index.html}"
 mkdir -p node_modules/.cache
 gzip -9 -c site/index.html > node_modules/.cache/index.html.gz
 aws s3 cp node_modules/.cache/index.html.gz "s3://$BUCKET/$KEY" --content-type "text/html; charset=utf-8" --content-encoding gzip --cache-control "no-cache"
-if [ -n "$DISTRIBUTION_ID" ]; then aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/$KEY" "/"; fi
-echo "Deployed site/index.html to s3://$BUCKET/$KEY"
+# the project photos sit beside the page, in images/
+PREFIX="$(dirname "$KEY")"; if [ "$PREFIX" = "." ]; then PREFIX=""; else PREFIX="$PREFIX/"; fi
+aws s3 sync site/images "s3://$BUCKET/${PREFIX}images" --cache-control "max-age=86400"
+if [ -n "$DISTRIBUTION_ID" ]; then aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/$KEY" "/" "/${PREFIX}images/*"; fi
+echo "Deployed site/index.html and site/images to s3://$BUCKET/$KEY"

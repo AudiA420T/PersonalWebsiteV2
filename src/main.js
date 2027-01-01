@@ -11,6 +11,8 @@ import logoAvis from './assets/stickers/avis.jpeg'
 import logoSkully from './assets/stickers/skully.jpeg'
 import logoAdt from './assets/stickers/adt.png'
 import logoLiquiMoly from './assets/stickers/liquimoly.png'
+import logoAsu from './assets/logos/asu.png'
+import logoUmd from './assets/logos/umd.png'
 import lockerPhoto from './assets/locker/photo.jpeg'
 import {openGame,newRun,draw as drawRace} from './game.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
@@ -884,6 +886,23 @@ const hobbies=[
  ['Sailing','','ASA 101, 103, 104 Certified']
 ]
 const familyStory=[3,'Personal Life','Clint was born in NJ and moved to San Francisco in 2014. He lives there with his wife and 3 kids (under 3 years old!)',[]]
+// logos and photo sets shown with a panel entry, matched on the start of its name.
+// Photos are separate files in site/images/projects, loaded only when a panel shows them.
+const entryArt={
+ 'Bear Flag':{logos:[logoBearFlag]},'Rivian':{logos:[logoRivian]},'Zipcar':{logos:[logoZipcar]},'Avis':{logos:[logoAvis]},'SKULLY':{logos:[logoSkully]},'ADT':{logos:[logoAdt]},
+ 'Arizona State':{logos:[logoAsu]},'University of Maryland':{logos:[logoUmd]},
+ 'Fixing a broken B8 S4':{photos:['b8s4',6]},'ESP32 Temperature':{photos:['temp',3]},'ESP32 Door':{photos:['buzzer',4]},'Apartment Solar':{photos:['solar',5]}
+}
+const artFor=name=>{for(const k in entryArt)if(name.startsWith(k))return entryArt[k]}
+function carousel(title,[set,count]){
+ const box=document.createElement('div'),img=document.createElement('img'),tally=document.createElement('span');box.className='shots'
+ let at=0
+ const show=()=>{img.src=`images/projects/${set}-${at+1}.jpg`;img.alt=`${title}: photo ${at+1} of ${count}`;tally.textContent=`${at+1} / ${count}`}
+ const arrow=(label,step,cls)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=step<0?'‹':'›';b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();at=(at+step+count)%count;show()};return b}
+ img.loading='lazy';img.decoding='async'
+ box.append(img,arrow('Previous photo',-1,'prev'),arrow('Next photo',1,'next'),tally);show()
+ return box
+}
 const stories={
  companies:[0,'Experience','',experience],
  truck:[0,'Experience','',experience],
@@ -1077,11 +1096,14 @@ function openItem(key){
   const row=document.createElement('article')
   if(!sub&&!body){const h=document.createElement('h3');h.textContent=name;row.className='heading';row.append(h);list.append(row);continue}
   const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;row.append(el);return el}
+  const art=artFor(name)
+  if(art?.logos){const strip=document.createElement('div');strip.className='logos';for(const src of art.logos){const im=document.createElement('img');im.src=src;im.alt='';strip.append(im)};row.append(strip)}
   add('strong',name)
   if(sub)add('small',sub)
   if(Array.isArray(body)){const ul=document.createElement('ul');for(const point of body){const li=document.createElement('li');li.textContent=point;ul.append(li)};row.append(ul)}
   else add('p',body)
   if(link){let a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=linkText||'View on GitHub ↗';row.append(a)}
+  if(art?.photos)row.append(carousel(name,art.photos))
   list.append(row)
  }
  detail.showModal();detail.scrollTop=0;list.scrollTop=0;updateBack()
