@@ -212,36 +212,30 @@ box(front,black,0,1.136,.255,3.56,.905,.14,.04)
   const base=a.createLinearGradient(0,0,0,H);base.addColorStop(0,'#30363e');base.addColorStop(1,'#1c2026')
   a.fillStyle=base;a.fillRect(0,0,W,H)
   for(let n=0;n<260;n++){a.fillStyle=`rgba(255,255,255,${rnd()*.035})`;a.fillRect(0,rnd()*H,W,1)}
-  // hazard stripe along the top, red trade band along the bottom
-  a.save();a.beginPath();a.rect(30,30,W-60,30);a.clip();a.fillStyle=hazard;a.fillRect(0,0,W,H);a.fillStyle='#15181c'
-  for(let x=-60;x<W+60;x+=56){a.beginPath();a.moveTo(x,60);a.lineTo(x+30,30);a.lineTo(x+58,30);a.lineTo(x+28,60);a.fill()}
-  a.restore()
+  // red trade band along the bottom
   a.fillStyle=signRed;a.fillRect(30,H-92,W-60,62)
   a.textAlign='center';a.textBaseline='alphabetic'
   a.fillStyle=paint;a.font='900 34px "Arial Black", Impact, Arial, sans-serif';a.letterSpacing='6px'
   a.fillText('SERVICE  \u2022  PARTS  \u2022  TUNING',W/2,H-49)
   // lettering: straight block capitals
   a.letterSpacing='16px';a.font='900 104px "Arial Black", Impact, Arial, sans-serif'
-  a.fillStyle='#0d0f12';a.fillText("CLINT'S",W/2+5,186+5);a.fillStyle=paint;a.fillText("CLINT'S",W/2,186)
+  a.fillStyle='#0d0f12';a.fillText("CLINT'S",W/2+5,166+5);a.fillStyle=paint;a.fillText("CLINT'S",W/2,166)
   a.letterSpacing='6px';a.font='900 172px "Arial Black", Impact, Arial, sans-serif'
-  a.fillStyle='#0d0f12';a.fillText('SHOP',W/2+7,368+7);a.fillStyle=signRed;a.fillText('SHOP',W/2,368)
-  a.lineWidth=3;a.strokeStyle=paint;a.strokeText('SHOP',W/2,368)
+  a.fillStyle='#0d0f12';a.fillText('SHOP',W/2+7,344+7);a.fillStyle=signRed;a.fillText('SHOP',W/2,344)
   a.letterSpacing='0px'
-  // emblems either side: a gear with crossed wrenches, in bare steel
-  const spanner=len=>{a.fillRect(-9,-len/2+16,18,len-32)
-   a.beginPath();a.arc(0,-len/2+10,24,0,Math.PI*2);a.arc(0,-len/2+10,11,0,Math.PI*2,true);a.fill()
-   a.beginPath();a.arc(0,len/2-10,26,0,Math.PI*2);a.fill()
-   a.save();a.fillStyle=plate;a.fillRect(-10,len/2-12,20,34);a.restore()}
-  for(const side of [-1,1]){
-   a.save();a.translate(W/2+side*408,262)
-   a.fillStyle=bare
-   for(let n=0;n<12;n++){a.save();a.rotate(n*Math.PI/6);a.fillRect(-10,-66,20,22);a.restore()}
-   a.beginPath();a.arc(0,0,52,0,Math.PI*2);a.fill()
-   a.fillStyle=plate;a.beginPath();a.arc(0,0,39,0,Math.PI*2);a.fill()
-   a.fillStyle=paint
-   for(const turn of [-.7,.7]){a.save();a.rotate(turn);spanner(150);a.restore()}
-   a.restore()
-  }
+  // one emblem each side, in bare steel: a wrench on the left, a gear on the right
+  a.fillStyle=bare
+  a.save();a.translate(W/2-400,236);a.rotate(.6)
+  a.fillRect(-11,-62,22,124)
+  a.beginPath();a.arc(0,-78,30,0,Math.PI*2);a.arc(0,-78,14,0,Math.PI*2,true);a.fill()
+  a.beginPath();a.arc(0,78,32,0,Math.PI*2);a.fill()
+  a.fillStyle=plate;a.fillRect(-12,76,24,40)
+  a.restore()
+  a.save();a.translate(W/2+400,236);a.fillStyle=bare
+  for(let n=0;n<10;n++){a.save();a.rotate(n*Math.PI/5);a.fillRect(-14,-84,28,30);a.restore()}
+  a.beginPath();a.arc(0,0,66,0,Math.PI*2);a.fill()
+  a.fillStyle=plate;a.beginPath();a.arc(0,0,28,0,Math.PI*2);a.fill()
+  a.restore()
   // wear: paint chipped off the lettering and bands, showing the plate underneath
   for(let n=0;n<900;n++){const x=40+rnd()*(W-80),y=80+rnd()*(H-120),s=1+rnd()*rnd()*9
    a.fillStyle=rnd()<.8?plate:'#3a4048';a.fillRect(x,y,s*(1+rnd()*2),s*.6)}
