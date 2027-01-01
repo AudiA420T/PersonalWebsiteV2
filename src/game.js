@@ -122,7 +122,7 @@ export function draw(a,w,h,s,best,touch){
  let g=a.createLinearGradient(0,0,0,horizon);g.addColorStop(0,'#0a1222');g.addColorStop(1,'#31466a')
  a.fillStyle=g;a.fillRect(0,0,w,horizon)
  // skyline and grandstand drift past slowly
- for(let n=0;n<26;n++){
+ for(let n=0;n<34;n++){
   const bx=((n*173-s.x*.9)%(w+260)+w+260)%(w+260)-130,bh=40+(n*53%90)
   a.fillStyle='#16233a';a.fillRect(bx,horizon-bh,70,bh)
   a.fillStyle='#ffd27a55';for(let r=0;r<3;r++)a.fillRect(bx+10+r*18,horizon-bh+12,7,7)
@@ -130,7 +130,7 @@ export function draw(a,w,h,s,best,touch){
  a.fillStyle='#1b2029';a.fillRect(0,horizon,w,h-horizon)
  a.fillStyle='#2a303b';a.fillRect(0,ground-h*.1,w,h*.2)
  // track markings scroll with the car; 1 metre is `px` pixels
- const px=w/46,carX=w*.3,off=x=>carX+(x-s.x)*px
+ const px=h/26,carX=w*.3,off=x=>carX+(x-s.x)*px
  a.fillStyle='#ff304388';a.fillRect(0,ground-h*.1,w,3);a.fillRect(0,ground+h*.1-3,w,3)
  a.fillStyle='#e9eef5';for(let m=Math.floor((s.x-12)/8)*8;m<s.x+40;m+=8){const lx=off(m);a.fillRect(lx,ground+h*.045,px*3,4)}
  a.font='700 '+h*.028+'px Arial';a.textAlign='center';a.textBaseline='alphabetic'
@@ -152,7 +152,7 @@ export function draw(a,w,h,s,best,touch){
  car(a,carX,ground+h*.03,h/520,s.x/WHEEL)
  // dials
  const R=Math.min(w*.11,h*.2)
- const dx=touch?w*.1:0 // on a phone the dials sit clear of the gas pedal
+ const dx=touch?w*.17:0 // on a phone the dials sit clear of the gas pedal
  tach(a,w-R*1.35-dx,h-R*1.3,R,s)
  a.textAlign='center';a.textBaseline='middle'
  a.fillStyle='#070b12e6';a.fillRect(w-R*3.9-dx,h-R*1.9,R*1.25,R*1.5)
@@ -195,17 +195,20 @@ export function openGame(){
 #race .foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 14px;font:13px Arial;color:#c7d3e3}
 #race kbd{display:inline-block;min-width:22px;padding:3px 6px;margin-right:6px;border-radius:6px;border:1px solid #ffffff55;background:#172232;color:#fff;font:700 13px Arial;text-align:center}
 #race .pads,#race .turn{display:none}
-#race .pads button{all:unset;position:absolute;box-sizing:border-box;text-align:center;border-radius:14px;border:1px solid #ffffff55;background:#172232cc;color:#fff;font:800 15px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
-#race .pads button:active,#race .pads button.on{background:#ff3043}
+#race .pads button{all:unset;position:absolute;box-sizing:border-box;text-align:center;color:#fff;font:800 13px Arial;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .06s,filter .06s;filter:drop-shadow(0 6px 8px #000a)}
+#race .pads button svg{display:block;width:100%;height:100%;pointer-events:none}#race .pads svg text{stroke:none;text-shadow:none;filter:none}#race .pads svg text[font-size='11'],#race .pads svg text[font-size='13']{fill:#20262d}
+#race .pads button.on{transform:translateY(5px) scale(.96);filter:drop-shadow(0 1px 2px #000a) brightness(.78)}
+#race .pads [data-k=Enter]{border-radius:12px;border:1px solid #ffffff55;background:#172232cc;filter:none}#race .pads [data-k=Enter].on{background:#ff3043;transform:translateX(-50%)}
 @media(pointer:coarse){
 #race{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0}
 #race .bar{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;padding:0;z-index:2}#race .bar span,#race .foot .keys{display:none}
 #race .foot{padding:0}
-#race canvas{width:100%;height:100dvh;aspect-ratio:auto;object-fit:contain}
+#race canvas{width:100vw;height:100dvh;aspect-ratio:auto}
 #race .pads{display:block}
-#race .pads [data-k=ArrowUp]{left:max(14px,env(safe-area-inset-left));bottom:calc(16px + 27dvh);width:17vw;height:25dvh;line-height:25dvh}
-#race .pads [data-k=ArrowDown]{left:max(14px,env(safe-area-inset-left));bottom:14px;width:17vw;height:25dvh;line-height:25dvh}
-#race .pads [data-k=ArrowRight]{right:max(14px,env(safe-area-inset-right));bottom:14px;width:15vw;height:54dvh;line-height:54dvh;border-radius:18px 18px 10px 10px}
+#race .pads [data-k=ArrowUp]{left:max(14px,env(safe-area-inset-left));bottom:calc(18px + 27dvh);width:15vw;height:27dvh}
+#race .pads [data-k=ArrowDown]{left:max(14px,env(safe-area-inset-left));bottom:12px;width:15vw;height:27dvh}
+#race .pads [data-k=ArrowRight]{right:max(16px,env(safe-area-inset-right));bottom:10px;width:13vw;height:58dvh;transform-origin:50% 100%}
+#race .pads [data-k=ArrowRight].on{transform:perspective(300px) rotateX(16deg) scale(.97)}
 #race .pads [data-k=Enter]{left:50%;transform:translateX(-50%);top:8px;padding:9px 16px;font-size:13px}
 }
 @media(pointer:coarse) and (orientation:portrait){
@@ -220,7 +223,7 @@ export function openGame(){
 <canvas width=1280 height=720 aria-label="Quarter mile drag race"></canvas>
 <div class=foot><span class=keys><kbd>→</kbd>Gas</span><span class=keys><kbd>←</kbd>Brake</span><span class=keys><kbd>↑</kbd>Upshift</span><span class=keys><kbd>↓</kbd>Downshift</span><span class=keys><kbd>Enter</kbd>Restart</span><span class=keys>Redline 7,000 rpm</span>
 </div><div class=turn><i></i>Turn your phone sideways<small>The race plays in landscape</small></div>
-<div class=pads><button data-k=ArrowUp>▲ Shift up</button><button data-k=ArrowDown>▼ Shift down</button><button data-k=Enter>Restart</button><button data-k=ArrowRight>GAS</button></div>`
+<div class=pads><button data-k=ArrowUp aria-label='Shift up'><svg viewBox='0 0 120 100' preserveAspectRatio=none aria-hidden=true><defs><linearGradient id=raceMetal x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#f4f7fa /><stop offset=.45 stop-color=#aab4bf /><stop offset=.55 stop-color=#dfe5eb /><stop offset=1 stop-color=#6f7a86 /></linearGradient></defs><path d='M8 16Q60 2 112 12L103 80Q60 99 21 88Z' fill='url(#raceMetal)' stroke=#20262d stroke-width=2.5 /><path d='M16 22Q60 11 105 19L104 27Q60 19 17 30Z' fill=#ffffff66 /><text x=60 y=62 text-anchor=middle font-family=Arial font-weight=900 font-size=52 fill=#c81d2c>+</text><text x=60 y=82 text-anchor=middle font-family=Arial font-weight=800 font-size=11 letter-spacing=2 fill=#20262d>UP</text></svg></button><button data-k=ArrowDown aria-label='Shift down'><svg viewBox='0 0 120 100' preserveAspectRatio=none aria-hidden=true><defs><linearGradient id=raceMetal x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#f4f7fa /><stop offset=.45 stop-color=#aab4bf /><stop offset=.55 stop-color=#dfe5eb /><stop offset=1 stop-color=#6f7a86 /></linearGradient></defs><path d='M8 16Q60 2 112 12L103 80Q60 99 21 88Z' fill='url(#raceMetal)' stroke=#20262d stroke-width=2.5 /><path d='M16 22Q60 11 105 19L104 27Q60 19 17 30Z' fill=#ffffff66 /><text x=60 y=62 text-anchor=middle font-family=Arial font-weight=900 font-size=52 fill=#c81d2c>−</text><text x=60 y=82 text-anchor=middle font-family=Arial font-weight=800 font-size=11 letter-spacing=2 fill=#20262d>DOWN</text></svg></button><button data-k=Enter>Restart</button><button data-k=ArrowRight aria-label=Gas><svg viewBox='0 0 100 190' preserveAspectRatio=none aria-hidden=true><defs><linearGradient id=raceMetal x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#f4f7fa /><stop offset=.45 stop-color=#aab4bf /><stop offset=.55 stop-color=#dfe5eb /><stop offset=1 stop-color=#6f7a86 /></linearGradient></defs><path d='M24 8Q50 1 76 8L90 168Q50 186 10 168Z' fill='url(#raceMetal)' stroke=#20262d stroke-width=2.5 /><path d='M27 13Q50 7 73 13L74 20Q50 14 26 20Z' fill=#ffffff77 /><rect x=24 y=30 width=13 height=17 rx=4 fill=#14181d /><rect x=43 y=30 width=13 height=17 rx=4 fill=#14181d /><rect x=62 y=30 width=13 height=17 rx=4 fill=#14181d /><rect x=24 y=56 width=13 height=17 rx=4 fill=#14181d /><rect x=43 y=56 width=13 height=17 rx=4 fill=#14181d /><rect x=62 y=56 width=13 height=17 rx=4 fill=#14181d /><rect x=24 y=82 width=13 height=17 rx=4 fill=#14181d /><rect x=43 y=82 width=13 height=17 rx=4 fill=#14181d /><rect x=62 y=82 width=13 height=17 rx=4 fill=#14181d /><rect x=24 y=108 width=13 height=17 rx=4 fill=#14181d /><rect x=43 y=108 width=13 height=17 rx=4 fill=#14181d /><rect x=62 y=108 width=13 height=17 rx=4 fill=#14181d /><rect x=24 y=134 width=13 height=17 rx=4 fill=#14181d /><rect x=43 y=134 width=13 height=17 rx=4 fill=#14181d /><rect x=62 y=134 width=13 height=17 rx=4 fill=#14181d /><text x=50 y=172 text-anchor=middle font-family=Arial font-weight=900 font-size=13 letter-spacing=2 fill=#20262d>GAS</text></svg></button></div>`
   document.body.append(dialog)
   dialog.querySelector('.bar button').onclick=()=>dialog.close()
   dialog.addEventListener('close',()=>{cancelAnimationFrame(frameId);held.clear()})
@@ -252,7 +255,9 @@ export function openGame(){
   if(state.result&&(best===null||state.result.time<best))best=state.result.time
   const touch=matchMedia('(pointer:coarse)').matches
   if(touch&&state.phase==='staging'&&matchMedia('(orientation:portrait)').matches)state.clock=0 // hold the countdown until the phone is turned
-  draw(a,1280,720,state,best,touch)
+  const cv=a.canvas,wide=touch?Math.max(1280,Math.round(720*innerWidth/Math.max(1,innerHeight))):1280
+  if(cv.width!==wide)cv.width=wide
+  draw(a,wide,720,state,best,touch)
  }
  frameId=requestAnimationFrame(tick)
 }
