@@ -858,7 +858,7 @@ const topics=[...document.querySelectorAll('#topics>button:not(#contact)')]
 // a tab flies to its area and then opens that area's panel, the same as clicking an item there
 topics.forEach((b,j)=>b.onclick=()=>select(j+6,false,null,['diploma','parts','scope','seat'][j]))
 function contact(show){$('#links').hidden=!show;$('#contact').setAttribute('aria-expanded',show)}
-$('#contact').onclick=()=>contact($('#links').hidden)
+$('#contact').onclick=()=>openPoster() // fly to the contact board on the wall, where the links are
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#topics'))contact(false)})
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!detail.open){if(!$('#links').hidden){contact(false);$('#contact').focus()}else select(0)}})
 // Detail panels. The wording and order follow the personal site: Experience then Education, Projects, Hobbies.
@@ -1145,7 +1145,7 @@ function releasePoster(){if(focusView?.poster){focusView=null;posterLinks.hidden
 function spin(v){if(v)releasePoster();controls.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
 function select(i,instant=false,focus=null,openKey=null){leave();if(!focus)for(const l of lockers)l.target=0;readyItem=null;posterLinks.hidden=true;focusView=focus;view=i;spin(false);contact(false);topics.forEach((b,j)=>b.setAttribute("aria-pressed",j+6===i));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i==j))
 // the opening shop view (i 0) sits a little closer than the framing that fits the whole room
-let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):i?Math.max(1,1.39/camera.aspect):.87*Math.max(1,1.53/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+let a=focus?.pose||views[i],end=V(...a.slice(3)),v=V(...a).sub(end).multiplyScalar((focus?.poster?Math.max(1,.785/camera.aspect,innerHeight*.655/Math.max(160,innerHeight-(innerWidth<=960?310:210))):focus?Math.max(1,1.03/camera.aspect):i===5?1:i===4?Math.max(1,1.55/camera.aspect):i?Math.max(1,1.39/camera.aspect):.87*Math.max(1,(camera.aspect<1?.75:1.53)/camera.aspect))),to=new T.Spherical().setFromVector3(v),from=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
 to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
 move={item:instant?null:focus?.key||openKey,fov:camera.fov,start:controls.target.clone(),end,to,from,time:performance.now()-(instant?1000:0)};dirty=true}
 function resize(){
