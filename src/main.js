@@ -1167,7 +1167,11 @@ $('#reset').onclick=()=>select(0)
 $('#home').onclick=()=>select(0)
 r.domElement.ondblclick=e=>{if(!move?.item&&!readyItem&&!detail.open&&!pick(e))select(0)}
 $('#spin').onclick=()=>{move=null;readyItem=null;spin(!controls.autoRotate)}
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+// iPhones cannot put a page full screen from a button, so the button is hidden where the browser has no way to do it
+{const root=document.documentElement,enter=root.requestFullscreen||root.webkitRequestFullscreen,leave=document.exitFullscreen||document.webkitExitFullscreen
+ const can=(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&enter
+ if(!can)$('#full').hidden=true
+ else $('#full').onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;Promise.resolve(on?leave.call(document):enter.call(root)).catch(()=>{})}}
 controls.addEventListener('start',()=>{releasePoster();move=null;readyItem=null;spin(false)})
 controls.addEventListener('change',()=>dirty=true)
 function frame(now){requestAnimationFrame(frame)
