@@ -891,7 +891,7 @@ const familyStory=[3,'Personal Life','Clint was born in NJ and moved to San Fran
 const entryArt={
  'Bear Flag':{logos:[logoBearFlag]},'Rivian':{logos:[logoRivian]},'Zipcar':{logos:[logoZipcar]},'Avis':{logos:[logoAvis]},'SKULLY':{logos:[logoSkully]},'ADT':{logos:[logoAdt]},
  'Arizona State':{logos:[logoAsu]},'University of Maryland':{logos:[logoUmd]},
- 'Fixing a broken B8 S4':{photos:['b8s4',6]},'ESP32 Temperature':{photos:['temp',3]},'ESP32 Door':{photos:['buzzer',4]},'Apartment Solar':{photos:['solar',5]}
+ 'Fastest Audi B6 A4':{photos:['a4',7]},'B6 2.7T Swap':{photos:['swap',8]},'Fixing a broken B8 S4':{photos:['b8s4',6]},'ESP32 Temperature':{photos:['temp',3]},'ESP32 Door':{photos:['buzzer',4]},'Apartment Solar':{photos:['solar',5]}
 }
 const artFor=name=>{for(const k in entryArt)if(name.startsWith(k))return entryArt[k]}
 function carousel(title,[set,count]){
